@@ -211,7 +211,7 @@ export default function PayOrder() {
                   )}
                 </div>
                 {whatsappUrl ? (
-                  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="w-full py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-2">
+                  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="w-full py-3.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold flex items-center justify-center gap-2">
                     <MessageCircle className="w-4 h-4" /> Message us on WhatsApp about this payment
                   </a>
                 ) : (

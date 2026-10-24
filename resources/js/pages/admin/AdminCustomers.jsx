@@ -468,7 +468,7 @@ export default function AdminCustomers() {
                   href={`https://wa.me/${viewingCustomer.phone ? viewingCustomer.phone.replace(/[^0-9]/g, '') : ''}?text=Hello%20${encodeURIComponent(viewingCustomer.name || '')}%2C%20regarding%20your%20skincare%20profile%20at%20Dansolam...`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full text-center inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#25D366] text-white text-xs font-semibold rounded-lg shadow-sm hover:bg-[#20ba59] transition-colors"
+                  className="w-full text-center inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#0E7A3F] text-white text-xs font-semibold rounded-lg shadow-sm hover:bg-[#0B6232] transition-colors"
                 >
                   Consult Skincare on WhatsApp
                 </a>

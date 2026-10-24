@@ -143,7 +143,7 @@ export default function AdminDashboard() {
                       href={`https://wa.me/${sess.phone ? sess.phone.replace(/[^0-9]/g, '') : ''}?text=Hello%20${encodeURIComponent(sess.name)}%2C%20regarding%20your%20consultation%20with%20Dansolam...`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-4 py-2 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm shrink-0 btn-spring"
+                      className="px-4 py-2 rounded-full bg-[#0E7A3F] hover:bg-[#0B6232] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm shrink-0 btn-spring"
                     >
                       <MessageSquare className="w-3.5 h-3.5 text-white" />
                       <span>WhatsApp Consult</span>

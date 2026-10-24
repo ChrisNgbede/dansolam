@@ -214,7 +214,7 @@ export default function PolicyPage() {
                       href={`https://wa.me/${String(settings.whatsapp_number || '+234 800 000 0000').replace(/[^0-9]/g, '')}?text=Hello%20Dansolam%20AGENT,%20I%20have%20a%20question%20regarding%20your%20policies.`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-6 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md transition-all flex items-center gap-2 shrink-0 cursor-pointer btn-spring"
+                      className="px-6 py-3 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-md transition-all flex items-center gap-2 shrink-0 cursor-pointer btn-spring"
                     >
                       <MessageCircle className="w-4 h-4 fill-white text-white" />
                       <span>Chat Us</span>

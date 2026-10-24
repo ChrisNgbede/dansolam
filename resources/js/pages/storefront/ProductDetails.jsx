@@ -540,7 +540,7 @@ export default function ProductDetails() {
                   href={getWhatsAppLink()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full text-center inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-full shadow-md transition-all cursor-pointer btn-spring"
+                  className="w-full text-center inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold rounded-full shadow-md transition-all cursor-pointer btn-spring"
                 >
                   <MessageCircle className="w-4 h-4 text-white fill-white" />
                   <span>Inquire via WhatsApp AGENT</span>

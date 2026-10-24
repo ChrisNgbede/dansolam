@@ -621,7 +621,7 @@ function CartProductCard({ product, currencySymbol, addItem, allowOverselling })
         <button
           onClick={handleAddToCart}
           className={`w-full py-1.5 rounded-full text-[9px] font-extrabold  tracking-wider transition-all cursor-pointer btn-spring ${isAdded
-              ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+              ? 'bg-emerald-600 text-white hover:bg-emerald-800'
               : 'bg-[#5D3E85] hover:bg-[#EC268F] text-white'
             }`}
         >

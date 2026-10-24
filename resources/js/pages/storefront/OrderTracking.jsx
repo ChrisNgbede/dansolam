@@ -205,7 +205,7 @@ export default function OrderTracking() {
         href={order ? getWhatsAppInquiryLink() : `https://wa.me/${String(settings.whatsapp_number || '').replace(/[^0-9]/g, '')}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-[#25D366] hover:bg-[#1FB457] text-white text-sm font-bold rounded-full transition-colors shrink-0"
+        className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-[#0E7A3F] hover:bg-[#0B6232] text-white text-sm font-bold rounded-full transition-colors shrink-0"
       >
         <MessageCircle className="w-4 h-4 fill-white" />
         Chat on WhatsApp
@@ -243,7 +243,7 @@ export default function OrderTracking() {
           {/* Checkout confirmations */}
           {paymentConfirmed && (
             <div className="rounded-3xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-5 sm:p-6 flex items-start gap-4 animate-scale-up">
-              <span className="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0"><CheckCircle2 className="w-6 h-6" aria-hidden="true" /></span>
+              <span className="w-11 h-11 rounded-2xl bg-emerald-700 text-white flex items-center justify-center shrink-0"><CheckCircle2 className="w-6 h-6" aria-hidden="true" /></span>
               <div>
                 <h2 className="text-lg text-emerald-900 dark:text-emerald-200">Payment confirmed</h2>
                 <p className="text-sm text-emerald-800/80 dark:text-emerald-200/80 mt-0.5 leading-relaxed">Thank you for your order. We're preparing your items now and will keep this page updated.</p>

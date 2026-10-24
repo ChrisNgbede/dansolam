@@ -855,7 +855,7 @@ export default function Checkout() {
               /* LOGGED IN CUSTOMER BADGE */
               <div className="bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-3xl p-5 flex items-center justify-between gap-4 text-left">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-sm shadow-xs">
+                  <div className="w-10 h-10 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center text-sm shadow-xs">
                     <Check className="w-5 h-5" />
                   </div>
                   <div>
@@ -1468,7 +1468,7 @@ export default function Checkout() {
                 onClick={handleCompletePaystackPayment}
                 disabled={paystackLoading}
                 className={`w-full py-4 text-white text-xs font-extrabold rounded-full flex items-center justify-center gap-2 shadow-lg transition-all btn-spring ${
-                  paymentMethod === 'paystack' ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/25' :
+                  paymentMethod === 'paystack' ? 'bg-emerald-600 hover:bg-emerald-800 shadow-emerald-500/25' :
                   paymentMethod === 'stripe' ? 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/25' :
                   paymentMethod === 'paypal' ? 'bg-gradient-to-r from-amber-500 to-blue-600 hover:from-amber-600 hover:to-blue-700 shadow-blue-500/25' : 'bg-[#5D3E85] hover:bg-[#EC268F]'
                 }`}

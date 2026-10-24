@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
+import { resetBrandColor } from '../../utils/themeColor';
 import { 
   LayoutDashboard, ShoppingCart, Package, Settings, LogOut, ArrowLeft, 
   FolderHeart, Tag, Star, Users, ClipboardList, FileText, Image, BookOpen, 
@@ -52,6 +53,10 @@ export default function AdminLayout() {
 
   // Mark the document so admin dark styling also reaches modals rendered in portals
   // (outside .admin-shell) without touching the storefront's own dark mode.
+  // The admin keeps its own palette; don't inherit the storefront's brand colour
+  // when arriving from the shop in the same tab.
+  useEffect(() => { resetBrandColor(); }, []);
+
   useEffect(() => {
     document.documentElement.classList.toggle('admin-dark', isDarkMode);
     // `dark` follows the admin's own setting here, not the storefront theme.

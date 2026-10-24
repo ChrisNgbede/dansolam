@@ -291,7 +291,7 @@ export default function AdminOrderDetails() {
             href={generateWhatsAppReceiptLink(order)}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3.5 py-2.5 bg-[#25D366] hover:bg-[#20ba59] text-white rounded-full text-xs font-extrabold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer btn-spring"
+            className="px-3.5 py-2.5 bg-[#0E7A3F] hover:bg-[#0B6232] text-white rounded-full text-xs font-extrabold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer btn-spring"
           >
             <MessageCircle className="w-4 h-4" />
             <span>Share Receipt (WhatsApp)</span>

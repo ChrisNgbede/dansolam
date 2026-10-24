@@ -673,7 +673,7 @@ export default function Account() {
               <button
                 onClick={handleTogglePushNotifications}
                 className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer btn-spring ${pushEnabled
-                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                  ? 'bg-emerald-600 text-white hover:bg-emerald-800'
                   : 'bg-[#5D3E85] text-white hover:bg-[#EC268F]'
                   }`}
               >

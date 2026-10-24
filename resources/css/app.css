@@ -2935,3 +2935,45 @@ html.admin-dark .adm-faq-answer { color: var(--adm-text-2); }
 .storefront-shell :is(h3, h4, h5, h6) { font-weight: 700; }
 /* Former serif section titles were set light; give them the same weight as the rest. */
 .storefront-shell :is(h2, h3).font-serif { font-weight: 800; }
+
+/* ==========================================================================
+   STOREFRONT LEGIBILITY (light mode): every text colour meets WCAG AA 4.5:1.
+   Dark mode keeps the brighter tones, which already read well on dark grounds.
+   ========================================================================== */
+html:not(.dark) .storefront-shell {
+  --color-accent: #D1167B;        /* fuchsia, deep enough for white text and for text on white */
+  --color-accent-hover: #B3106A;
+}
+/* Light grey captions (gray-300/400 ≈ 2.6:1) become a readable grey. The footer is
+   always dark, so it keeps its own palette. */
+html:not(.dark) .storefront-shell :is(.text-gray-300, .text-gray-400):not(footer *) {
+  color: #626977;
+}
+/* Fuchsia used as a background behind white text, or as text on a light ground. */
+html:not(.dark) .storefront-shell :is(.bg-\[\#EC268F\], .bg-\[\#ec268f\]):not(footer *),
+html:not(.dark) .storefront-shell :is(.hover\:bg-\[\#EC268F\], .hover\:bg-\[\#ec268f\]):not(footer *):hover {
+  background-color: #D1167B;
+}
+html:not(.dark) .storefront-shell :is(.text-\[\#EC268F\], .text-\[\#ec268f\], .hover\:text-\[\#EC268F\]:hover):not(footer *) {
+  color: #D1167B;
+}
+/* Pink buttons carry white text in both modes, so they use the deeper fuchsia everywhere. */
+.dark .storefront-shell :is(.bg-\[\#EC268F\], .bg-\[\#ec268f\], .bg-accent),
+.dark .storefront-shell :is(.hover\:bg-\[\#EC268F\], .hover\:bg-\[\#ec268f\]):hover {
+  background-color: #D1167B;
+}
+/* Dark mode: brand plum and fuchsia text that has no dark colour of its own is
+   lifted so it reads on the dark cards (plum on dark was 1.7:1). */
+.dark .storefront-shell :is(.text-\[\#5D3E85\], .text-\[\#5d3e85\], .text-primary):not([class*="dark:text-"]):not([class*="bg-white"]) {
+  color: #CDB4EC;
+}
+.dark .storefront-shell :is(.text-\[\#EC268F\], .text-\[\#ec268f\], .text-accent):not([class*="dark:text-"]) {
+  color: #F25AA6;
+}
+/* Elements that chose fuchsia as their dark-mode colour get the readable tones too. */
+.dark .storefront-shell :is(.dark\:text-\[\#EC268F\], .dark\:text-\[\#ec268f\], .dark\:text-accent) {
+  color: #F25AA6;
+}
+.dark .storefront-shell :is(.dark\:bg-\[\#EC268F\], .dark\:bg-\[\#ec268f\], .dark\:bg-accent) {
+  background-color: #D1167B;
+}

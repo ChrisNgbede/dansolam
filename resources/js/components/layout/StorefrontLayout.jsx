@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { applyBrandColor } from '../../utils/themeColor';
 import { createPortal } from 'react-dom';
 import { toast as systemToast } from '../ui/ToastProvider';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
@@ -629,9 +630,8 @@ export default function StorefrontLayout() {
 
   // 1. Dynamic brand CSS colors & GSAP route reveals
   useEffect(() => {
-    if (settings.theme_primary_color) {
-      document.documentElement.style.setProperty('--color-primary', settings.theme_primary_color);
-    }
+    // Darkened automatically if the chosen colour would be too pale to read.
+    if (settings.theme_primary_color) applyBrandColor(settings.theme_primary_color);
   }, [settings.theme_primary_color]);
 
   // 1b. Listen for cart add tracing animations with trailing lines & sparks
@@ -1461,7 +1461,7 @@ export default function StorefrontLayout() {
                     href={`https://wa.me/${whatsappNumber}?text=Hello%20${encodeURIComponent(ecommerce?.name || 'Dansolam')}%2C%20I%20would%20like%20to%20inquire%20about%20your%20beauty%20products.`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full py-3 px-4 rounded-2xl bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-xs transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer btn-spring"
+                    className="w-full py-3 px-4 rounded-2xl bg-[#0E7A3F] hover:bg-[#0B6232] text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-xs transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer btn-spring"
                   >
                     <MessageCircle className="w-4 h-4 fill-white" />
                     <span>Chat with Us on WhatsApp</span>
@@ -1534,7 +1534,7 @@ export default function StorefrontLayout() {
             {settings.description && (
               <p className="text-xs leading-relaxed text-[#9B8EA9] text-left">{settings.description}</p>
             )}
-            <p className="text-[11px] text-[#6B6274] mt-1 text-left">© {new Date().getFullYear()} {ecommerce.name}. All Rights Reserved.</p>
+            <p className="text-[11px] text-[#9B8EA9] mt-1 text-left">© {new Date().getFullYear()} {ecommerce.name}. All Rights Reserved.</p>
           </div>
 
           {/* Column 2: the same links as the navbar, in the same order */}
@@ -1589,7 +1589,7 @@ export default function StorefrontLayout() {
               href={`https://wa.me/${whatsappNumber}?text=Hello%20${encodeURIComponent(ecommerce.name)}%2C%20I'm%20visiting%20your%20online%20store%20and%20need%20assistance.`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#25D366] hover:bg-[#20ba59] text-white rounded-full text-xs font-semibold shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] self-start"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0E7A3F] hover:bg-[#0B6232] text-white rounded-full text-xs font-semibold shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] self-start"
             >
               <MessageCircle className="w-4 h-4 fill-white" />
               Chat on WhatsApp

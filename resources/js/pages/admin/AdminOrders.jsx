@@ -10,6 +10,20 @@ import TablePaginationControls from '../../components/ui/TablePaginationControls
 import { COUNTRIES, getStates } from '../../utils/geoData';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 
+
+// One readable colour per fulfilment stage (dark text on a light tint, AA contrast).
+const ORDER_STATUS_BADGE = {
+  pending_payment: 'bg-amber-50 text-amber-800 border-amber-200',
+  paid: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  processing: 'bg-sky-50 text-sky-800 border-sky-200',
+  packed: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  shipped: 'bg-blue-50 text-blue-700 border-blue-200',
+  ready_for_pickup: 'bg-teal-50 text-teal-800 border-teal-200',
+  delivered: 'bg-green-50 text-green-800 border-green-200',
+  cancelled: 'bg-red-50 text-red-700 border-red-200',
+  refunded: 'bg-gray-100 text-gray-700 border-gray-200',
+};
+
 export default function AdminOrders() {
   const currencySymbol = getCurrencySymbol();
   const queryClient = useQueryClient();
@@ -489,8 +503,8 @@ export default function AdminOrders() {
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-primary/10 text-primary capitalize`}>
-                        {(ord.order_status || 'pending').replace('_', ' ')}
+                      <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-bold capitalize border ${ORDER_STATUS_BADGE[ord.order_status] || ORDER_STATUS_BADGE.pending_payment}`}>
+                        {(ord.order_status || 'pending').replace(/_/g, ' ')}
                       </span>
                     </td>
                     <td className="px-6 py-4 font-semibold">{currencySymbol}{parseFloat(ord.total_amount).toLocaleString()}</td>

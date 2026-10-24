@@ -952,7 +952,7 @@ export default function Home() {
                     href={`https://wa.me/${whatsappNumber}?text=Hello%20Dansolam,%20I%20have%20a%20question%20before%20placing%20an%20order.`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-all w-fit mt-2 btn-spring"
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md transition-all w-fit mt-2 btn-spring"
                   >
                     <MessageCircle className="w-4 h-4" />
                     <span>Chat with us</span>

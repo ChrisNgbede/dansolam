@@ -94,7 +94,7 @@ export default function NotFoundCrossSellSection() {
               href={`https://wa.me/${whatsappNumber}?text=${whatsappMessage}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-extrabold tracking-wider rounded-full shadow-lg transition-all hover:scale-105 active:scale-95 btn-spring cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#0E7A3F] hover:bg-[#0B6232] text-white text-xs font-extrabold tracking-wider rounded-full shadow-lg transition-all hover:scale-105 active:scale-95 btn-spring cursor-pointer"
             >
               <MessageCircle className="w-4 h-4 fill-white" />
               <span>Chat Us</span>
