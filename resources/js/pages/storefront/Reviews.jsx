@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { Star, Plus, Loader2, CheckCircle, AlertCircle, X, ArrowLeft } from 'lucide-react';
 import SEO from '../../components/seo/SEO';
 import FacelessAvatar from '../../components/ui/FacelessAvatar';
+import ReviewReplies from '../../components/storefront/ReviewReplies';
 import { useLiveValidation } from '../../hooks/useLiveValidation';
 import { FieldMessage, PasswordStrength } from '../../components/ui/FieldMessage';
 import * as rules from '../../utils/validators';
@@ -64,6 +65,8 @@ export default function Reviews() {
         url += '&sort=highest';
       } else if (activeFilter === 'photos') {
         url += '&with_photos=true';
+      } else if (activeFilter === 'verified') {
+        url += '&verified=true';
       }
       return fetch(url).then(res => res.json());
     },
@@ -235,7 +238,7 @@ export default function Reviews() {
               Reviews & Ratings
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-gray-900 dark:text-white font-normal tracking-tight">
-              {totalCount.toLocaleString()} verified clients
+              {totalCount.toLocaleString()} customer reviews
             </h2>
           </div>
 
@@ -430,13 +433,17 @@ export default function Reviews() {
                           />
                         </a>
                       )}
+
+                      <ReviewReplies replies={rev.replies} />
                     </div>
 
                     {/* Column 3: Verification Badge & Product Name (approx 3 cols) */}
                     <div className="md:col-span-3 md:text-right flex md:flex-col md:items-end justify-between items-center gap-1.5">
-                      <span className="inline-block text-[9px] font-extrabold tracking-wider text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-white/10 px-2 py-0.5 rounded ">
-                        Verified
-                      </span>
+                      {rev.verified_purchase !== false && (
+                        <span className="inline-block text-[9px] font-extrabold tracking-wider text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-white/10 px-2 py-0.5 rounded ">
+                          Verified
+                        </span>
+                      )}
 
                       {rev.product?.slug ? (
                         <Link

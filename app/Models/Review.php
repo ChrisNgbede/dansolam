@@ -20,8 +20,12 @@ class Review extends Model
         'is_approved',
     ];
 
+    protected $hidden = ['source_ref'];
+
     protected $casts = [
         'rating' => 'integer',
+        'replies' => 'array',
+        'verified_purchase' => 'boolean',
         'is_approved' => 'boolean',
     ];
 

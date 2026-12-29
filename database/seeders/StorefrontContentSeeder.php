@@ -51,11 +51,11 @@ class StorefrontContentSeeder extends Seeder
         ]);
 
         $testimonials = [
-            ['Good morning, you have turned me to proper Oyinbo pepper. This is my face without any foundation powder, receiving all the lovely comments from work, and people are still asking for your number.', 1],
-            ['The oil is good ooo, Amirah love her oil, in fact she no use the aloe vera ooo. Oil is on point. Mix mine for me mama.', 2],
+            ['Good morning, you have turned me to proper Oyinbo pepper. This is my face without any foundation powder, receiving all the lovely comments from work, and people are still asking for your number.', 5],
+            ['The oil is good ooo, Amirah love her oil, in fact she no use the aloe vera ooo. Oil is on point. Mix mine for me mama.', 4],
             ['Yes, I got the cream, I love it so much, like I can already see changes. I am not wearing makeup and the cream smells nice. THANKS.', 3],
-            ['Thank you so much, I got a cream too, my skin is ready to pop up again.', 4],
-            ['The scrub is done, thinking of ordering soon, but my skin is blending out, so happy about that. THANKS.', 5],
+            ['Thank you so much, I got a cream too, my skin is ready to pop up again.', 2],
+            ['The scrub is done, thinking of ordering soon, but my skin is blending out, so happy about that. THANKS.', 1],
         ];
 
         foreach ($testimonials as [$comment, $n]) {

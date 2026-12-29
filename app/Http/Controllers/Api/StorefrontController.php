@@ -1718,6 +1718,11 @@ class StorefrontController extends Controller
             $query->whereNotNull('image_url');
         }
 
+        // Verified filter: leave out reviews known not to be verified purchases
+        if ($request->boolean('verified')) {
+            $query->where(fn ($q) => $q->whereNull('verified_purchase')->orWhere('verified_purchase', true));
+        }
+
         // Product filter
         if ($request->filled('product_id')) {
             $query->where('product_id', $request->product_id);

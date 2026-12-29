@@ -11,6 +11,7 @@ import SEO from '../../components/seo/SEO';
 import CaptchaWidget from '../../components/ui/CaptchaWidget';
 import { FormattedText } from '../../utils/formatText';
 import FacelessAvatar from '../../components/ui/FacelessAvatar';
+import ReviewReplies from '../../components/storefront/ReviewReplies';
 import { useLiveValidation } from '../../hooks/useLiveValidation';
 import { FieldMessage, PasswordStrength } from '../../components/ui/FieldMessage';
 import * as rules from '../../utils/validators';
@@ -274,6 +275,11 @@ export default function ProductDetails() {
     });
   };
 
+  // Product rating shown by the title; full stars until there are reviews to average.
+  const averageRating = product?.reviews?.length
+    ? Math.round(product.reviews.reduce((sum, rev) => sum + Number(rev.rating || 0), 0) / product.reviews.length)
+    : 5;
+
   if (isLoading) {
     return (
       <div className="max-w-6xl mx-auto px-4 md:px-8 py-12 flex flex-col md:flex-row gap-8 animate-pulse">
@@ -393,7 +399,7 @@ export default function ProductDetails() {
               <div className="flex items-center gap-2">
                 <div className="flex gap-0.5 text-[#EC268F]">
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-[#EC268F] text-[#EC268F]" />
+                    <Star key={i} className={`w-4 h-4 text-[#EC268F] ${i < averageRating ? 'fill-[#EC268F]' : ''}`} />
                   ))}
                 </div>
                 <span className="text-xs text-gray-500 dark:text-[#9B8EA9] font-medium">
@@ -612,6 +618,7 @@ export default function ProductDetails() {
                         </div>
                       )}
                     </div>
+                    <ReviewReplies replies={rev.replies} />
                   </div>
                 ))
               ) : (
