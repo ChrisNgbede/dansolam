@@ -47,7 +47,7 @@ export default function SocialProductTile({ product, onQuickView }) {
   return (
     <article
       {...cardQuickView}
-      className="group relative flex flex-col h-full rounded-[22px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC268F] focus-visible:ring-offset-2 bg-white dark:bg-[#1F1729] border border-[#EADBEE] dark:border-white/10 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden text-left">
+      className="catalog-card group relative flex flex-col h-full rounded-[22px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC268F] focus-visible:ring-offset-2 bg-white dark:bg-[#1F1729] border border-[#EADBEE] dark:border-white/10 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden text-left">
       {/* Image: one consistent treatment — product contained on a light tint */}
       <div className="relative aspect-square bg-[#F8EEF6] dark:bg-[#2A2035]">
         <Link to={productUrl} tabIndex={-1} aria-hidden="true" className="absolute inset-0 p-[12%]">

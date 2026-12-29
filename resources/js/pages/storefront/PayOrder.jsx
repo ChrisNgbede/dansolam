@@ -98,12 +98,12 @@ export default function PayOrder() {
     ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hello, I would like to complete payment for order #${orderNumber}.`)}`
     : null;
 
-  const card = 'bg-white dark:bg-[#1E1528] border border-[#EADBEE] dark:border-white/10 rounded-3xl p-6 md:p-8 shadow-xs';
+  const card = 'purchase-panel p-6 md:p-8 shadow-xs';
 
   return (
-    <div className="bg-[#FAF7FC] dark:bg-[#17101F] min-h-screen pt-28 sm:pt-36 pb-20 px-4 sm:px-6 font-sans">
+    <div className="bg-[#FAF7FC] dark:bg-[#17101F] min-h-screen pt-28 sm:pt-36 pb-20 font-sans">
       <SEO title={`Pay for order ${orderNumber} - Dansolam`} description="Complete payment for your Dansolam order." />
-      <div className="max-w-2xl mx-auto flex flex-col gap-6">
+      <div className="store-content flex flex-col gap-6">
         <Link to={trackingUrl} className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-[#1E1528] border border-gray-200 dark:border-white/10 text-xs font-bold text-gray-700 dark:text-[#C9BED4] hover:text-[#EC268F] self-start">
           <ArrowLeft className="w-4 h-4" /> Back to order
         </Link>
@@ -116,14 +116,14 @@ export default function PayOrder() {
         ) : !orderMatches ? (
           <div className={`${card} text-center flex flex-col items-center gap-3`}>
             <AlertCircle className="w-8 h-8 text-amber-500" />
-            <h1 className="font-extrabold text-xl text-[#221B2B] dark:text-[#F3EFF6]">We could not find that order</h1>
+            <h1 className="font-extrabold text-xl text-[#221B2B] dark:text-[#F3EFF6]">We Could Not Find That Order</h1>
             <p className="text-xs text-gray-500 dark:text-[#9B8EA9] max-w-sm">Open the payment link from your order email or My Orders, or look the order up with your email address.</p>
             <Link to="/order-tracking" className="mt-2 px-5 py-2.5 rounded-full bg-[#5D3E85] hover:bg-[#EC268F] text-white text-xs font-extrabold">Find my order</Link>
           </div>
         ) : isPaid ? (
           <div className={`${card} text-center flex flex-col items-center gap-3`}>
             <CheckCircle2 className="w-9 h-9 text-emerald-500" />
-            <h1 className="font-extrabold text-xl text-[#221B2B] dark:text-[#F3EFF6]">This order is already paid</h1>
+            <h1 className="font-extrabold text-xl text-[#221B2B] dark:text-[#F3EFF6]">This Order Is Already Paid</h1>
             <p className="text-xs text-gray-500 dark:text-[#9B8EA9]">Order #{order.order_number} · {currency}{parseFloat(order.total_amount).toFixed(2)}</p>
             <Link to={trackingUrl} className="mt-2 px-5 py-2.5 rounded-full bg-[#5D3E85] hover:bg-[#EC268F] text-white text-xs font-extrabold">Track order</Link>
           </div>

@@ -113,7 +113,7 @@ export default function BookFittingSessionModal({ isOpen, onClose }) {
             <X className="w-4 h-4" />
           </button>
 
-          <h3 className="font-serif text-2xl font-bold text-white">Book Skin & Spa Consultation</h3>
+          <h3 className="font-sans text-2xl font-bold text-white">Book Skin & Spa Consultation</h3>
           <p className="text-xs text-gray-300 mt-1">Reserve a personalized skincare consultation or facial session with our expert aestheticians.</p>
         </div>
 
@@ -124,7 +124,7 @@ export default function BookFittingSessionModal({ isOpen, onClose }) {
               <div className="w-14 h-14 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto shadow-sm">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
-              <h4 className="font-serif font-bold text-xl text-gray-900 dark:text-white">Request Confirmed!</h4>
+              <h4 className="font-sans font-bold text-xl text-gray-900 dark:text-white">Request Confirmed!</h4>
               <p className="text-xs text-gray-600 dark:text-gray-300 max-w-sm mx-auto leading-relaxed">{successMsg}</p>
               <button
                 type="button"

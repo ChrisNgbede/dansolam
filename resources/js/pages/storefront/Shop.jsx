@@ -1,9 +1,11 @@
+import { titleCase } from '../../utils/titleCase';
+import PageBanner from '../../components/storefront/PageBanner';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useSearchParams, useNavigate } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
-  SlidersHorizontal, ArrowUpDown, Grid, Search, X, Loader2, ArrowLeft, ArrowRight, Check, Mic, Camera, Flame, Eye, Truck, ShieldCheck, RefreshCw, Star, Heart, ShoppingBag, Award, ChevronLeft, ChevronRight
+  SlidersHorizontal, ArrowUpDown, Grid, Search, X, Loader2, ArrowRight, Check, Mic, Camera, Flame, Eye, Truck, ShieldCheck, RefreshCw, Star, Heart, ShoppingBag, Award, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import { ProductCard } from './Home';
 import { useCardQuickView } from '../../components/storefront/QuickViewProvider';
@@ -64,7 +66,6 @@ export default function Shop() {
   const [page, setPage] = useState(Number(searchParams.get('page')) || 1);
   const [perPage, setPerPage] = useState(searchParams.get('per_page') || '12');
 
-  const navigate = useNavigate();
   const [typeaheadOpen, setTypeaheadOpen] = useState(false);
   const typeaheadRef = useRef(null);
 
@@ -129,12 +130,14 @@ export default function Shop() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    systemToast.info("Analyzing uploaded image... 🔍");
+    e.target.value = "";
 
     const fileName = file.name.toLowerCase();
-    let term = 'cream';
+    let term = fileName.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
 
-    if (fileName.includes('soap') || fileName.includes('wash') || fileName.includes('bar')) {
+    if (fileName.includes('cream')) {
+      term = 'cream';
+    } else if (fileName.includes('soap') || fileName.includes('wash') || fileName.includes('bar')) {
       term = 'soap';
     } else if (fileName.includes('oil') || fileName.includes('serum') || fileName.includes('drop')) {
       term = 'oil';
@@ -148,22 +151,10 @@ export default function Shop() {
       term = 'face';
     }
 
-    setTimeout(() => {
-      setSearchQuery(term);
-      updateUrlParams({ search: term });
-      setTypeaheadOpen(true);
-      systemToast.success(`Image match found for "${term}" skincare products 📸`);
-    }, 500);
+    setSearchQuery(term);
+    updateUrlParams({ search: term });
+    setTypeaheadOpen(true);
   };
-
-  // Typeahead live suggestions query
-  const { data: suggestionsRes, isLoading: loadingSuggestions } = useQuery({
-    queryKey: ['typeahead-suggestions', searchQuery],
-    queryFn: () => fetch(`/api/search?q=${encodeURIComponent(searchQuery)}`).then(res => res.json()),
-    enabled: searchQuery.trim().length >= 1 && typeaheadOpen,
-  });
-
-  const suggestions = suggestionsRes?.data || [];
 
   // Close typeahead popover when clicking outside
   useEffect(() => {
@@ -244,7 +235,7 @@ export default function Shop() {
   };
 
   // Fetch Filtered Products list
-  const { data: productsRes, isLoading } = useQuery({
+  const { data: productsRes, isLoading, isError: productsError } = useQuery({
     queryKey: ['products-list', category, collection, concern, selectedSizes, sort, searchQuery, minPrice, maxPrice, inStock, page, perPage],
     queryFn: () => fetch(buildApiUrl()).then(res => res.json())
   });
@@ -346,10 +337,6 @@ export default function Shop() {
       filterParts.push(`${selectedCategory?.name || readableFilterName(category)}`);
     }
 
-    if (searchQuery) {
-      filterParts.push(`Search ${searchQuery}`);
-    }
-
     if (minPrice || maxPrice) {
       if (minPrice && maxPrice) {
         filterParts.push(`Price ${currencySymbol}${Number(minPrice).toLocaleString()} - ${currencySymbol}${Number(maxPrice).toLocaleString()}`);
@@ -371,7 +358,7 @@ export default function Shop() {
     return baseTitle;
   };
 
-  const catalogHeading = getCatalogHeading();
+  const catalogHeading = getCatalogHeading().replace(/\(\s+/g, '(');
   const totalAllProducts = Array.isArray(categories) ? categories.reduce((sum, cat) => sum + (cat?.products_count || 0), 0) : 0;
 
   // Update query params in URL
@@ -437,62 +424,35 @@ export default function Shop() {
   const trendingSearches = ['Glowing Moisturizing Cream', 'Whitening Polish Soap', 'Discoloration Oil', 'Dansolam Plus', 'Essential Oil', 'Fragrance'];
 
   return (
-    <div className="bg-white dark:bg-[#17101F] min-h-screen font-sans pb-24 text-left transition-colors duration-300">
+    <div className="bg-white dark:bg-[#17101F] min-h-screen font-sans pb-4 sm:pb-8 text-left transition-colors duration-300">
       <SEO title={`${catalogHeading} | Dansolam Beauty Home`} description="Explore the full catalog of Dansolam Beauty Home. Browse and order 100% organic body creams, oils, scrubs, soaps and skincare." />
 
-      <div className="max-w-[1400px] mx-auto px-3 sm:px-5 lg:px-6 pt-20 sm:pt-22 md:pt-24 pb-8 flex flex-col gap-6">
-        {/* Hero Banner Card - Compact, Wide, Back to Home Inside */}
-        <section className="h-[200px] sm:h-[240px] md:h-[270px] rounded-[28px] sm:rounded-[36px] overflow-hidden bg-gradient-to-br from-[#5D3E85] via-[#4A2B68] to-[#2A1740] relative shadow-md w-full">
-          <img
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            width="1400"
-            height="270"
-            src="/images/banners/shop_hero_banner.webp"
-            className="absolute inset-0 w-full h-full object-cover object-center"
-            alt=""
-          />
-
-          {/* Header Action Buttons Inside Banner */}
-          <div className="absolute top-4 sm:top-5 left-4 sm:left-6 right-4 sm:right-6 flex justify-between items-center z-20">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-[11px] font-bold text-white shadow-sm transition-all duration-300 btn-spring"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Home</span>
+      <div className="banner-layout mx-auto pt-20 sm:pt-22 md:pt-24 pb-8 flex flex-col gap-6">
+        <PageBanner
+          variant="shop"
+          eyebrow={activeConcern ? 'Shop by concern' : 'Dansolam collection'}
+          title={catalogHeading}
+          description={activeConcern?.blurb || `Browse ${totalProducts ? totalProducts + " " : ""}organic body creams, oils, scrubs, soaps and more.`}
+          action={concern && (
+            <Link to="/shop" className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-[11px] font-bold transition-colors">
+              ✕ Show all products
             </Link>
-          </div>
-
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/20 flex flex-col justify-end p-5 sm:p-7 md:p-9 text-left z-10">
-            <span className="text-[9px] sm:text-[10px] font-extrabold text-[#5D3E85] bg-white px-3.5 py-1 rounded-full  tracking-widest self-start mb-2 border border-white/40 shadow-sm">
-              {activeConcern ? 'Shop by concern' : 'Shop Catalog'}
-            </span>
-            <h1 className="font-serif font-bold text-2xl sm:text-3xl md:text-4xl text-white leading-tight">
-              {catalogHeading}
-            </h1>
-            <p className="text-[11px] sm:text-xs md:text-sm text-gray-200 mt-1 max-w-2xl font-sans leading-snug line-clamp-2">
-              {activeConcern?.blurb || `Browse ${products.length} organic body creams, oils, scrubs, soaps and more.`}
-            </p>
-            {concern && (
-              <Link to="/shop" className="mt-3 self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-[11px] font-bold text-white transition-colors">
-                ✕ Show all products
-              </Link>
-            )}
-          </div>
-        </section>
-
-        {/* Search Bar, Category Chips, and Social Proof */}
-        <section className="w-full flex flex-col items-center gap-4 text-center">
+          )}
+        >
           <form
+            role="search"
+            aria-label="Shop catalogue"
+            onKeyDown={event => { if (event.key === 'Escape') setTypeaheadOpen(false); }}
+            onBlur={event => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setTypeaheadOpen(false);
+            }}
             ref={typeaheadRef}
             onSubmit={e => {
               e.preventDefault();
               updateUrlParams({ search: searchQuery });
               setTypeaheadOpen(false);
             }}
-            className="relative max-w-2xl w-full group"
+            className="catalog-search relative w-full md:max-w-[72%] lg:max-w-2xl"
           >
             {/* Invisible File Input for Camera / Image Search */}
             <input
@@ -503,67 +463,50 @@ export default function Shop() {
               className="hidden"
             />
 
-            <div className="relative flex items-center bg-white dark:bg-[#1E1528] rounded-full border border-[#EADBEE] dark:border-white/15 focus-within:border-[#EC268F] dark:focus-within:border-[#EC268F] focus-within:ring-4 focus-within:ring-[#EC268F]/20 shadow-md transition-all duration-300">
-              <Search className="w-4 h-4 text-gray-500 dark:text-gray-400 group-focus-within:text-[#5D3E85] dark:group-focus-within:text-[#EC268F] absolute left-4 pointer-events-none transition-colors z-10" />
-
+            <div className="catalog-search-field">
+              <Search size={19} aria-hidden="true" className="shrink-0" />
               <input
                 id="catalog-search-box"
                 type="text"
-                placeholder="Search organic soaps, glowing creams, discoloration oils..."
+                aria-label="Search products"
+                autoComplete="off"
+                enterKeyHint="search"
+                placeholder="Find items…"
                 value={searchQuery}
                 onFocus={() => setTypeaheadOpen(true)}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  updateUrlParams({ search: e.target.value });
+                onClick={() => setTypeaheadOpen(true)}
+                onChange={event => {
+                  setSearchQuery(event.target.value);
+                  updateUrlParams({ search: event.target.value });
                   setTypeaheadOpen(true);
                 }}
-                className="pl-11 pr-24 py-3.5 w-full text-xs sm:text-[13px] bg-transparent text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none font-medium rounded-full"
               />
-
-              {/* Voice & Image Search Action Icons */}
-              <div className="absolute right-3 flex items-center gap-1.5 z-10">
-                {searchQuery ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery('');
-                      updateUrlParams({ search: '' });
-                      setTypeaheadOpen(false);
-                    }}
-                    className="p-1.5 rounded-full bg-gray-100 dark:bg-white/10 text-gray-500 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-gray-200 dark:hover:bg-white/20 transition-all cursor-pointer"
-                    title="Clear search"
-                  >
-                    <X className="w-3.5 h-3.5" />
+              {searchQuery ? (
+                <button type="button" title="Clear search" onClick={() => {
+                  setSearchQuery('');
+                  updateUrlParams({ search: '' });
+                  setTypeaheadOpen(false);
+                }}>
+                  <X size={18} />
+                </button>
+              ) : (
+                <>
+                  <button type="button" title="Voice Search" onClick={handleVoiceSearch} aria-pressed={isListening}>
+                    <Mic size={18} />
                   </button>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={handleVoiceSearch}
-                      title="Voice Search"
-                      className={`p-1.5 rounded-full transition-all cursor-pointer ${isListening
-                        ? 'bg-red-500 text-white animate-pulse'
-                        : 'bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 hover:text-[#EC268F] dark:hover:text-[#EC268F] hover:bg-gray-200 dark:hover:bg-white/20'
-                        }`}
-                    >
-                      <Mic className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleImageSearchClick}
-                      title="Image Search"
-                      className="p-1.5 rounded-full bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 hover:text-[#EC268F] dark:hover:text-[#EC268F] hover:bg-gray-200 dark:hover:bg-white/20 transition-all cursor-pointer"
-                    >
-                      <Camera className="w-3.5 h-3.5" />
-                    </button>
-                  </>
-                )}
-              </div>
+                  <button type="button" title="Search by image filename" onClick={handleImageSearchClick}>
+                    <Camera size={18} />
+                  </button>
+                </>
+              )}
+              <button type="submit" aria-label="Search catalogue" className="catalog-go">
+                <span className="hidden sm:inline">Search</span><ArrowRight size={17} />
+              </button>
             </div>
 
             {/* Typeahead Suggestions Popover */}
             {typeaheadOpen && (
-              <div className="absolute top-[calc(100%+0.5rem)] left-0 right-0 bg-white dark:bg-[#1E1528] backdrop-blur-2xl border border-[#EADBEE] dark:border-white/10 rounded-3xl shadow-2xl z-50 overflow-hidden text-left animate-fade-in divide-y divide-gray-100 dark:divide-white/10 max-h-[420px] overflow-y-auto">
+              <div className="catalog-matches absolute top-full mt-2 inset-x-0 bg-white dark:bg-[#1E1528] text-[#221B2B] dark:text-white border border-[#EADBEE] dark:border-white/10 rounded-2xl shadow-xl z-50 text-left max-h-[min(360px,42dvh)] overflow-y-auto overscroll-contain">
                 {searchQuery.trim().length < 1 && (
                   <div className="p-4 flex flex-col gap-3">
                     <div className="text-[10px] font-extrabold text-[#5D3E85] dark:text-[#EC268F]  tracking-widest flex items-center gap-1.5">
@@ -589,18 +532,32 @@ export default function Shop() {
                   </div>
                 )}
 
-                {loadingSuggestions && searchQuery.trim().length >= 1 && (
-                  <div className="p-5 flex items-center justify-center gap-2 text-xs text-gray-400 dark:text-gray-500">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#5D3E85] dark:text-[#EC268F]" />
-                    <span>Searching catalog...</span>
+                {searchQuery.trim() && (isLoading ? (
+                  <div role="status" className="p-5 flex items-center justify-center gap-2 text-sm">
+                    <Loader2 className="w-4 h-4 animate-spin" /> Searching…
                   </div>
-                )}
+                ) : products.length ? (
+                  <div className="p-2">
+                    {products.slice(0, 4).map(product => (
+                      <Link key={product.id} to={`/product/${product.slug || product.id}`}
+                        className="search-result" onClick={() => setTypeaheadOpen(false)}>
+                        <img className="size-10 rounded-lg object-cover shrink-0" alt=""
+                          src={product.images?.[0]?.image_url || product.image_url || '/images/placeholder-product.svg'} />
+                        <span className="flex-1 line-clamp-2">{titleCase(product.name)}</span>
+                        <span>{currencySymbol}{Number(product.sale_price || product.price).toLocaleString()}</span>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <p role="status" className="p-5 text-sm">{productsError ? 'Unable to load products. Please try again.' : 'No matches. Try another search or change your filters.'}</p>
+                ))}
               </div>
             )}
           </form>
+        </PageBanner>
 
-          {/* Featured Quick Category Chips */}
-          <div className="flex flex-wrap items-center justify-center gap-2 max-w-3xl w-full">
+        <section aria-label="Shop categories">
+          <div className="catalog-categories flex flex-wrap items-center justify-center gap-2 w-full">
             <button
               onClick={() => { setCategory(''); updateUrlParams({ category: '' }); }}
               className={`px-4 py-2 text-xs font-extrabold rounded-full border transition-all cursor-pointer btn-spring ${!category
@@ -619,7 +576,7 @@ export default function Shop() {
                   : 'bg-white dark:bg-[#1E1528] border-[#EADBEE] dark:border-white/10 text-gray-700 dark:text-[#C9BED4] hover:text-[#5D3E85] dark:hover:text-[#EC268F] hover:border-[#5D3E85]/30 shadow-xs'
                   }`}
               >
-                {cat.name}
+                {cat.name.replace(/\(\s+/g, '(')}
               </button>
             ))}
           </div>
@@ -627,10 +584,10 @@ export default function Shop() {
       </div>
 
       {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 py-8 flex flex-col gap-8 w-full">
+      <div className="store-content pt-3 sm:pt-8 pb-8 flex flex-col gap-4 sm:gap-8">
 
         {/* Catalog Filter Controls Bar */}
-        <section className="flex flex-wrap items-center justify-between gap-4 py-3.5 border border-[#EADBEE] dark:border-white/10 bg-white dark:bg-[#1E1528] px-5 sm:px-6 rounded-2xl shadow-xs transition-colors">
+        <section className="catalog-tools flex flex-wrap items-center justify-between gap-4 py-3.5 border border-[#EADBEE] dark:border-white/10 bg-white dark:bg-[#1E1528] px-5 sm:px-6 rounded-2xl shadow-xs transition-colors">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setFiltersOpen(true)}
@@ -754,7 +711,7 @@ export default function Shop() {
             {/* Size Filter */}
             {sizeOptions.length > 0 && (
 <div className="border-t border-[#EADBEE] dark:border-white/10 pt-5 flex flex-col gap-3">
-              <h4 className="font-extrabold text-xs text-[#221B2B] dark:text-[#F3EFF6]  tracking-wider border-b border-[#EADBEE] dark:border-white/10 pb-2">Filter by Size</h4>
+              <h4 className="font-extrabold text-xs text-[#221B2B] dark:text-[#F3EFF6]  tracking-wider border-b border-[#EADBEE] dark:border-white/10 pb-2">Filter By Size</h4>
               <div className="grid grid-cols-3 gap-2">
                 {sizeOptions.map((sz) => (
                   <button
@@ -853,7 +810,7 @@ export default function Shop() {
           {/* RIGHT COLUMN: PRODUCTS LIST & RHYTHM INSERTS */}
           <div className="flex-1">
             {isLoading ? (
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                 {[...Array(6)].map((_, i) => (
                   <div key={i} className="flex flex-col gap-4 bg-white dark:bg-[#1E1528] p-4 rounded-[26px] border border-[#EADBEE] dark:border-white/10 animate-pulse">
                     <div className="bg-gray-100 dark:bg-white/5 h-64 rounded-2xl w-full" />
@@ -865,7 +822,7 @@ export default function Shop() {
               </div>
             ) : products.length > 0 ? (
               <div id="catalog-products-grid" className="flex flex-col gap-8">
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                   {products.map((prod, index) => (
                     <React.Fragment key={prod.id}>
                       {/* Standard Product Card with QuickView trigger */}
@@ -1032,7 +989,7 @@ export default function Shop() {
                     />
                   </div>
                   <h4 className="text-xs font-extrabold text-[#221B2B] dark:text-[#F3EFF6] truncate group-hover:text-[#5D3E85] dark:group-hover:text-[#EC268F]">
-                    {rvProd.name}
+                    {titleCase(rvProd.name)}
                   </h4>
                   <span className="text-xs font-extrabold text-[#5D3E85] dark:text-[#EC268F]">
                     {currencySymbol}{parseFloat(rvProd.sale_price || rvProd.price || 0).toLocaleString()}
@@ -1136,7 +1093,7 @@ export default function Shop() {
           {/* Mobile Size list */}
           {sizeOptions.length > 0 && (
 <div className="border-t border-gray-100 dark:border-white/10 pt-4">
-            <h4 className="font-extrabold text-xs text-[#221B2B] dark:text-[#F3EFF6]  mb-3">Filter by Size</h4>
+            <h4 className="font-extrabold text-xs text-[#221B2B] dark:text-[#F3EFF6]  mb-3">Filter By Size</h4>
             <div className="grid grid-cols-3 gap-2">
               {sizeOptions.map((sz) => (
                 <button

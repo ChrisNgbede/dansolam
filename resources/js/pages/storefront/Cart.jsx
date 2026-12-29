@@ -1,13 +1,15 @@
+import { titleCase } from '../../utils/titleCase';
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, Minus, Trash2, ArrowRight, ShoppingBag, Percent, Truck, HelpCircle, ShieldCheck } from 'lucide-react';
+import { Plus, Minus, Trash2, ArrowRight, ShoppingBag, Percent, Truck, HelpCircle, ShieldCheck, Check } from 'lucide-react';
 import { useCardQuickView } from '../../components/storefront/QuickViewProvider';
 import { useCartStore, isUkCountry, shippingChargeFor, shippingUnitsCovered } from '../../store/cartStore';
 import SEO from '../../components/seo/SEO';
 import CheckoutStepper from '../../components/storefront/CheckoutStepper';
-import { getCurrencySymbol } from '../../utils/currency';
+import { formatProductName } from '../../utils/productDisplay';
+import { checkoutAmount, getCurrencySymbol } from '../../utils/currency';
 import { toast as systemToast } from '../../components/ui/ToastProvider';
 import { FieldMessage } from '../../components/ui/FieldMessage';
 import { FIELD_ERROR_CLASS, FIELD_VALID_CLASS } from '../../hooks/useLiveValidation';
@@ -94,7 +96,7 @@ export default function Cart() {
   const cartProductIds = items.map(item => item.product_id);
   const crossSellProducts = allProducts
     .filter(p => !cartProductIds.includes(p.id))
-    .slice(0, 3);
+    .slice(0, 4);
 
   const isUkEstimate = isUkCountry(deliveryCountry || 'United Kingdom');
   const eligibleShipping = getEligibleShipping();
@@ -146,7 +148,7 @@ export default function Cart() {
 
   if (items.length === 0) {
     return (
-      <div className="relative min-h-[75vh] w-full pt-28 sm:pt-36 pb-16 px-4 md:px-6 font-sans animate-fade-in overflow-hidden">
+      <div className="relative min-h-[75vh] w-full pt-28 sm:pt-36 pb-16 font-sans animate-fade-in overflow-hidden">
       {/* Full-bleed subtle top-right ambient glow */}
       <div
         className="fixed top-0 right-0 w-[950px] h-[950px] rounded-full pointer-events-none z-0 blur-3xl opacity-75 -translate-y-1/3 translate-x-1/4"
@@ -155,7 +157,7 @@ export default function Cart() {
 
         <SEO title="Your Bag is Empty" description="Your shopping cart is currently empty. Explore our organic skincare and body care products." />
 
-        <div className="max-w-2xl mx-auto relative z-10">
+        <div className="store-content relative z-10">
           <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-xl rounded-3xl p-8 md:p-12 border border-gray-150 dark:border-gray-750 shadow-xl shadow-gray-200/50 dark:shadow-none flex flex-col items-center text-center gap-6 relative overflow-hidden">
 
           {/* Ambient background glow */}
@@ -177,7 +179,7 @@ export default function Cart() {
           {/* Header & Description */}
           <div className="flex flex-col gap-2.5 max-w-md">
             <h1 className="font-serif font-bold text-2xl md:text-3xl text-gray-900 dark:text-white tracking-tight">
-              Your Bag is Empty
+              Your Bag Is Empty
             </h1>
             <p className="text-xs md:text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
               Explore our 100% organic body creams, oils, scrubs, soaps and skincare.
@@ -254,28 +256,26 @@ export default function Cart() {
 
       <SEO title="Shopping Cart | Dansolam Beauty Home" description="Review items in your shopping cart before placing your order at Dansolam." />
 
-      <div className="max-w-6xl mx-auto px-4 md:px-8 pt-24 sm:pt-28 md:pt-32 pb-16 flex flex-col gap-8 relative z-10">
+      <div className="purchase-flow store-content pt-24 sm:pt-28 md:pt-32 pb-16 flex flex-col gap-8 relative z-10">
 
       {/* Progress Stepper */}
       <CheckoutStepper currentStep={1} />
 
-      <div className="flex flex-col lg:flex-row gap-8 items-start">
-        {/* Left Column: Cart items list */}
-        <div className="flex-1 flex flex-col gap-4 w-full">
-          <div className="flex items-center justify-between gap-4 border-b border-[#EADBEE] dark:border-white/10 pb-4">
-            <h1 className="font-extrabold text-xl md:text-2xl text-[#221B2B] dark:text-[#F3EFF6]">
-              Shopping Cart ({items.length} items)
-            </h1>
-            <button type="button" onClick={() => setShowClearConfirmation(true)} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-red-200 dark:border-red-800 bg-white dark:bg-[#1E1528] text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 text-[10px] font-bold  tracking-wider transition-colors cursor-pointer btn-spring">
+      <div className="purchase-grid">
+        <div className="min-w-0">
+          <div className="purchase-panel cart-list">
+          <div className="flex items-center justify-between gap-2">
+            <h1>Shopping Cart <small>{totalItems}</small></h1>
+            <button type="button" aria-label="Clear Cart" title="Clear Cart" onClick={() => setShowClearConfirmation(true)} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-red-200 dark:border-red-800 bg-white dark:bg-[#1E1528] text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 text-[10px] font-bold  tracking-wider transition-colors cursor-pointer btn-spring">
               <Trash2 className="w-3.5 h-3.5" /> Clear Cart
             </button>
           </div>
 
-          <div className="flex flex-col gap-4">
+          <div>
             {items.map((item) => (
               <div
                 key={`${item.product_id}-${item.product_variant_id}`}
-                className="flex items-center gap-4 bg-white dark:bg-[#1E1528] p-4 rounded-2xl border border-[#EADBEE] dark:border-white/10 hover:border-[#5D3E85]/40 transition-all shadow-xs"
+                className="cart-row"
               >
                 {/* Thumbnail */}
                 <div className="w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 shrink-0 relative">
@@ -284,19 +284,16 @@ export default function Cart() {
 
                 {/* Info */}
                 <div className="flex-1 min-w-0 flex flex-col gap-1 text-left">
-                  <span className="text-[8px] text-[#5D3E85] dark:text-[#EC268F] font-bold  tracking-widest leading-none">
-                    {item.variant_label ? 'Variant Selection' : 'SHOP Beauty'}
-                  </span>
-                  <h3 className="font-extrabold text-xs md:text-sm text-[#221B2B] dark:text-[#F3EFF6] truncate leading-snug">{item.name}</h3>
+                  <h3 className="font-extrabold text-xs md:text-sm text-[#221B2B] dark:text-[#F3EFF6] leading-snug">{titleCase(item.name)}</h3>
                   {item.variant_label && (
                     <span className="text-[9px] bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 px-2 py-0.5 rounded-md text-gray-500 dark:text-[#C9BED4] font-medium inline-block self-start mt-0.5 leading-none">
                       {item.variant_label}
                     </span>
                   )}
 
-                  <div className="flex items-center gap-4 mt-1.5">
+                  <div className="cart-actions">
                     {/* Quantity adjusts */}
-                    <div className="flex items-center border border-gray-200 dark:border-white/15 rounded-lg scale-90 origin-left bg-white dark:bg-[#231B30] shadow-3xs overflow-hidden">
+                    <div className="flex items-center border border-gray-200 dark:border-white/15 rounded-full bg-white dark:bg-[#231B30] shadow-3xs overflow-hidden">
                       <button
                         onClick={(e) => {
                           updateQuantity(item.product_id, item.product_variant_id, item.quantity - 1, allowOverselling);
@@ -351,23 +348,21 @@ export default function Cart() {
                     </button>
                   </div>
 
-                  <span className={`text-[9px] font-bold  mt-1 tracking-wider leading-none ${item.max_stock > 0 || allowOverselling ? 'text-[#5D3E85] dark:text-[#EC268F]' : 'text-rose-500'}`}>
-                    {item.max_stock > 0
-                      ? `Only ${item.max_stock} units left`
-                      : allowOverselling
-                        ? 'Backorder Available'
-                        : 'Out of stock'}
-                  </span>
+                  {item.max_stock <= 5 && (
+                    <span className="text-xs font-bold text-rose-700 dark:text-rose-300">
+                      {item.max_stock > 0 ? `Only ${item.max_stock} left` : allowOverselling ? 'Backorder Available' : 'Out of Stock'}
+                    </span>
+                  )}
                 </div>
 
                 {/* Price */}
                 <div className="text-right shrink-0">
                   <span className="font-extrabold text-xs md:text-sm text-[#221B2B] dark:text-[#F3EFF6] block leading-none">
-                    {currencySymbol}{(item.price * item.quantity).toLocaleString()}
+                    {currencySymbol}{checkoutAmount(item.price * item.quantity)}
                   </span>
                   {item.quantity > 1 && (
                     <span className="text-[10px] text-gray-400 dark:text-[#6B6274] font-medium block mt-1.5 leading-none">
-                      {currencySymbol}{item.price.toLocaleString()} each
+                      {currencySymbol}{checkoutAmount(item.price)} each
                     </span>
                   )}
                 </div>
@@ -375,36 +370,19 @@ export default function Cart() {
             ))}
           </div>
 
-          {/* Cross selling / Related Items (Compact Cart Grid) */}
-          {crossSellProducts.length > 0 && (
-            <div className="border-t border-[#EADBEE] dark:border-white/10 pt-8 mt-6 w-full text-left">
-              <h3 className="font-extrabold text-base text-[#221B2B] dark:text-[#F3EFF6] mb-4 flex items-center gap-2">
-                Complete Your Routine
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                {crossSellProducts.map((prod) => (
-                  <CartProductCard
-                    key={prod.id}
-                    product={prod}
-                    currencySymbol={currencySymbol}
-                    addItem={addItem}
-                    allowOverselling={allowOverselling}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
+          </div>
+
         </div>
 
         {/* Right Column: Order Summary & Guarantee (Sticky & Floating) */}
-        <div className="w-full lg:w-80 shrink-0 lg:sticky lg:top-24 self-start z-30 flex flex-col gap-4">
-          <div className="bg-white/95 dark:bg-[#1E1528]/95 backdrop-blur-xl border border-[#EADBEE] dark:border-white/10 rounded-3xl p-6 shadow-xl flex flex-col gap-4 text-left transition-all duration-300">
+        <div className="min-w-0 w-full lg:sticky lg:top-24 self-start z-30 flex flex-col gap-4">
+          <div className="purchase-panel purchase-summary border border-[#EADBEE] dark:border-white/10 rounded-3xl p-6 shadow-xl flex flex-col gap-4 text-left transition-all duration-300">
             <h3 className="font-extrabold text-[#221B2B] dark:text-[#F3EFF6] text-lg border-b border-gray-100 dark:border-white/10 pb-3">Order Summary</h3>
 
             <div className="flex flex-col gap-3 text-xs text-gray-600 dark:text-[#C9BED4]">
               <div className="flex justify-between items-center text-base py-1">
-                <span className="font-bold text-gray-500 dark:text-[#9B8EA9]">Subtotal ({totalItems} items)</span>
-                <span className="font-extrabold text-[#221B2B] dark:text-[#F3EFF6]">{currencySymbol}{getSubtotal().toLocaleString()}</span>
+                <span className="font-bold text-gray-500 dark:text-[#9B8EA9]">Subtotal ({totalItems} {totalItems === 1 ? 'item' : 'items'})</span>
+                <span className="font-extrabold text-[#221B2B] dark:text-[#F3EFF6]">{currencySymbol}{checkoutAmount(getSubtotal())}</span>
               </div>
 
               {coupon && (
@@ -413,7 +391,7 @@ export default function Cart() {
                     Promo: {coupon.code}
                   </span>
                   <div className="flex items-center gap-2">
-                    <span>- {currencySymbol}{getDiscountAmount().toLocaleString()}</span>
+                    <span>- {currencySymbol}{checkoutAmount(getDiscountAmount())}</span>
                     <button onClick={handleRemoveCoupon} className="text-[9px] font-bold text-red-500 hover:underline cursor-pointer">Remove</button>
                   </div>
                 </div>
@@ -453,7 +431,7 @@ export default function Cart() {
                         <label key={method.id} className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border cursor-pointer text-xs ${checked ? 'border-[#5D3E85] dark:border-[#EC268F] bg-[#5D3E85]/5 dark:bg-white/5' : 'border-gray-200 dark:border-white/15'}`}>
                           <span className="flex items-center gap-2 min-w-0">
                             <input type="radio" name="cart_shipping" checked={checked} onChange={() => setShippingMethodId(method.id)} className="accent-[#5D3E85] shrink-0" />
-                            <span className="truncate text-[#221B2B] dark:text-[#F3EFF6] font-semibold" title={method.description || method.name}>{method.name}</span>
+                            <span className="text-[#221B2B] dark:text-[#F3EFF6] font-semibold" title={method.description || method.name}>{method.name}</span>
                           </span>
                           <span className="shrink-0 font-bold text-right">
                             {price === 0 ? 'Free' : `${currencySymbol}${price.toFixed(2)}`}
@@ -477,17 +455,17 @@ export default function Cart() {
 
               <div className="flex justify-between border-t border-[#5D3E85]/20 pt-4 text-[#221B2B] dark:text-[#F3EFF6] items-center gap-4">
                 <span className="text-base md:text-lg font-extrabold">Total Amount</span>
-                <span className="text-[#5D3E85] dark:text-[#EC268F] text-2xl md:text-3xl font-extrabold leading-none text-right">{currencySymbol}{getTotal(settings).toLocaleString()}</span>
+                <span className="text-[#5D3E85] dark:text-[#EC268F] text-2xl md:text-3xl font-extrabold leading-none text-right">{currencySymbol}{checkoutAmount(getTotal(settings))}</span>
               </div>
             </div>
 
             {/* Coupon Input */}
             <form onSubmit={handleApplyCoupon} noValidate className="border-t border-[#5D3E85]/10 pt-4 flex flex-col gap-2">
-              <label className="text-[10px] text-gray-500 dark:text-[#9B8EA9] font-bold  tracking-wider block">Apply Promo Coupon</label>
+              <label htmlFor="promo-code" className="text-[10px] text-gray-500 dark:text-[#9B8EA9] font-bold  tracking-wider block">Promo Code</label>
               <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 w-full max-w-full items-stretch">
                 <input
                   type="text"
-                  placeholder="Enter coupon code"
+                  id="promo-code" placeholder="Enter code"
                   value={couponCode}
                   onChange={(e) => { setCouponCode(e.target.value.toUpperCase().replace(/\s+/g, '')); setCouponError(''); setCouponSuccess(''); }}
                   aria-invalid={couponError ? true : undefined}
@@ -510,25 +488,46 @@ export default function Cart() {
             <button
               onClick={handleCheckoutRedirect}
               disabled={hasUnavailableItems}
-              className="w-full mt-2 py-3 bg-[#5D3E85] hover:bg-[#EC268F] disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-xs font-extrabold tracking-wider rounded-full flex items-center justify-center gap-1.5 shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer btn-spring"
+              className="purchase-cta w-full mt-2 py-3 bg-[#5D3E85] hover:bg-[#EC268F] disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-xs font-extrabold tracking-wider rounded-full flex items-center justify-center gap-1.5 shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer btn-spring"
             >
               {hasUnavailableItems ? 'Remove Out-of-Stock Items' : 'Proceed to Checkout'}
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Secure Checkout Badges (Inside sticky sidebar column) */}
-          <div className="border border-[#EADBEE] dark:border-white/10 rounded-2xl p-4 flex flex-col gap-2 bg-white/95 dark:bg-[#1E1528]/95 backdrop-blur-xl shadow-sm text-left">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#221B2B] dark:text-[#F3EFF6]">
-              <ShieldCheck className="w-4.5 h-4.5 text-[#5D3E85] dark:text-[#EC268F]" />
-              <span>Secure Checkout Guarantee</span>
-            </div>
-            <p className="text-[10px] text-gray-400 dark:text-[#9B8EA9] leading-normal">
-              Your details are protected using 256-bit SSL encryption and verified secure global payment gateways.
-            </p>
-          </div>
+          <p className="flex items-center justify-center gap-2 text-xs font-semibold text-[var(--field-muted)]">
+            <ShieldCheck size={17} /> Secure Checkout
+          </p>
         </div>
       </div>
+
+      {/* Cross selling: four compact cards, two by two on phones */}
+      {crossSellProducts.length > 0 && (
+        <section aria-labelledby="cart-cross-sell" className="pt-10 sm:pt-14 w-full text-left">
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <div>
+              <h2 id="cart-cross-sell" className="font-serif text-[28px] sm:text-4xl leading-tight text-[#221B2B] dark:text-[#F3EFF6]">
+                Complete Your Routine
+              </h2>
+              <p className="mt-1.5 text-sm text-[#6B6274] dark:text-[#C9BED4]">A few more things to go with your order.</p>
+            </div>
+            <Link to="/shop" className="hidden sm:inline-block shrink-0 pb-1 text-sm font-semibold text-[#5D3E85] dark:text-[#C4A4F0] hover:underline underline-offset-4">
+              View all products
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+            {crossSellProducts.map((prod) => (
+              <CartProductCard
+                key={prod.id}
+                product={prod}
+                currencySymbol={currencySymbol}
+                addItem={addItem}
+                allowOverselling={allowOverselling}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       {showClearConfirmation && createPortal(
         <div
@@ -542,7 +541,7 @@ export default function Cart() {
 
           <div onClick={e => e.stopPropagation()} className="relative z-10 w-full max-w-sm rounded-3xl bg-white dark:bg-[#1E1528] border border-gray-100 dark:border-white/10 shadow-2xl p-6 text-left animate-fade-in text-[#221B2B] dark:text-[#F3EFF6]">
             <div className="w-11 h-11 rounded-full bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 flex items-center justify-center mb-4"><Trash2 className="w-5 h-5" /></div>
-            <h2 id="clear-cart-title" className="font-extrabold text-xl">Clear your cart?</h2>
+            <h2 id="clear-cart-title" className="font-extrabold text-xl">Clear Your Cart?</h2>
             <p className="text-xs text-gray-500 dark:text-[#9B8EA9] leading-relaxed mt-2">This will remove all {totalItems} item{totalItems === 1 ? '' : 's'} and any applied coupon from your cart.</p>
             <div className="flex gap-3 mt-6">
               <button type="button" onClick={() => setShowClearConfirmation(false)} className="flex-1 px-4 py-2.5 rounded-full border border-gray-200 dark:border-white/15 bg-white dark:bg-white/5 text-gray-700 dark:text-gray-300 text-xs font-bold hover:bg-gray-50 dark:hover:bg-white/10 cursor-pointer">Keep Items</button>
@@ -565,6 +564,7 @@ function CartProductCard({ product, currencySymbol, addItem, allowOverselling })
 
   const price = product.sale_price || product.price;
   const isSale = !!product.sale_price;
+  const { name, subline, size } = formatProductName(product.name);
 
   const handleAddToCart = (e) => {
     e.stopPropagation();
@@ -575,59 +575,50 @@ function CartProductCard({ product, currencySymbol, addItem, allowOverselling })
   };
 
   return (
-    <div
+    <article
       {...cardQuickView}
-      className="group flex flex-col bg-white dark:bg-[#1E1528] rounded-2xl overflow-hidden hover:shadow-md border border-[#EADBEE] dark:border-white/10 transition-all duration-300 hover:-translate-y-1 cursor-pointer relative"
+      className="group flex flex-col rounded-[22px] overflow-hidden cursor-pointer bg-white dark:bg-[#1F1729] border border-[#EADBEE] dark:border-white/10 hover:shadow-lg transition-shadow duration-300 text-left"
     >
-      {/* Image Block */}
-      <div className="h-40 bg-[#FAF9F6] dark:bg-[#100A16] relative overflow-hidden flex items-center justify-center">
-        {product.images?.length > 0 ? (
-          <img loading="lazy" decoding="async"
-            src={product.images[0].image_url}
-            alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-        ) : (
-          <span className="text-gray-300 dark:text-gray-600 text-2xl font-serif" aria-hidden="true">🌿</span>
-        )}
+      <div className="relative aspect-square overflow-hidden bg-[#F8EEF6] dark:bg-[#2A2035]">
+        <img
+          loading="lazy"
+          decoding="async"
+          src={product.images?.[0]?.image_url || '/images/placeholder-product.svg'}
+          alt=""
+          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        />
         {isSale && (
-          <span className="absolute top-2.5 left-2.5 bg-red-500 text-white text-[8px] font-bold px-2 py-0.5 rounded-full  tracking-wider">
-            Sale
-          </span>
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#5D3E85] text-white text-[11px] font-bold">Sale</span>
         )}
       </div>
 
-      {/* Details */}
-      <div className="p-3 flex flex-col justify-between flex-1 gap-2.5 text-left">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-[8px] text-[#5D3E85] dark:text-[#EC268F] font-bold  tracking-widest truncate leading-none">
-            {product.categories?.[0]?.name || product.category?.name || 'SHOP Care'}
-          </span>
-          <h4 className="font-extrabold text-xs text-[#221B2B] dark:text-[#F3EFF6] group-hover:text-[#5D3E85] dark:group-hover:text-[#EC268F] transition-colors line-clamp-1 leading-snug mt-0.5">
-            {product.name}
-          </h4>
-          <div className="flex items-center gap-1.5 mt-1 leading-none">
-            <span className="font-bold text-[11px] text-[#221B2B] dark:text-[#F3EFF6]">
-              {currencySymbol}{price.toLocaleString()}
-            </span>
-            {isSale && (
-              <span className="text-[9px] text-gray-400 dark:text-[#6B6274] line-through">
-                {currencySymbol}{product.price.toLocaleString()}
-              </span>
-            )}
-          </div>
+      <div className="flex flex-col flex-1 p-3.5 sm:p-4">
+        <h3 className="text-[15px] font-semibold leading-snug line-clamp-2 text-[#221B2B] dark:text-[#F3EFF6]">{titleCase(name)}</h3>
+        {(subline || size) && (
+          <p className="mt-1 text-xs leading-snug line-clamp-2 text-[#6B6274] dark:text-[#C9BED4]">{[size, subline].filter(Boolean).join(' · ')}</p>
+        )}
+
+        <div className="mt-auto pt-3 flex items-baseline flex-wrap gap-x-2">
+          <span className="text-base font-bold text-[#221B2B] dark:text-white">{currencySymbol}{checkoutAmount(price)}</span>
+          {isSale && (
+            <span className="text-xs text-[#6B6274] dark:text-[#B3A7BF] line-through">{currencySymbol}{checkoutAmount(product.price)}</span>
+          )}
         </div>
 
+        {/* Outlined, so checkout stays the main action on this page. */}
         <button
+          type="button"
           onClick={handleAddToCart}
-          className={`w-full py-1.5 rounded-full text-[9px] font-extrabold  tracking-wider transition-all cursor-pointer btn-spring ${isAdded
-              ? 'bg-emerald-600 text-white hover:bg-emerald-800'
-              : 'bg-[#5D3E85] hover:bg-[#EC268F] text-white'
-            }`}
+          aria-label={isAdded ? `${name} added to bag` : `Add ${name} to bag`}
+          className={`mt-3 h-11 w-full inline-flex items-center justify-center gap-1.5 rounded-full border text-[13px] font-bold transition-colors cursor-pointer ${isAdded
+            ? 'border-emerald-700 bg-emerald-700 text-white'
+            : 'border-[#5D3E85]/40 dark:border-[#C4A4F0]/50 text-[#5D3E85] dark:text-[#C4A4F0] hover:bg-[#5D3E85] hover:border-[#5D3E85] hover:text-white dark:hover:text-white'
+          }`}
         >
-          {isAdded ? 'Added! ✓' : 'Add to Bag'}
+          {isAdded ? <Check className="w-4 h-4" aria-hidden="true" /> : <Plus className="w-4 h-4" aria-hidden="true" />}
+          {isAdded ? 'Added' : 'Add to Bag'}
         </button>
       </div>
-    </div>
+    </article>
   );
 }

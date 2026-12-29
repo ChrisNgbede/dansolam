@@ -1,3 +1,4 @@
+import { titleCase } from '../../utils/titleCase';
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, HelpCircle } from 'lucide-react';
@@ -9,6 +10,7 @@ export default function FaqSection({
   description = 'Everything you need to know before placing your order.',
   limit = 6,
   showAllLink = true,
+  children,
 }) {
   const [openId, setOpenId] = useState(null);
   const { data, isLoading } = useQuery({
@@ -30,7 +32,7 @@ export default function FaqSection({
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-[#1E1528] px-4 py-1 text-[9px] sm:text-[10px] font-extrabold  tracking-[0.16em] text-[#5D3E85] dark:text-[#E5C158] border border-[#EADBEE] dark:border-white/10 shadow-xs">
           <HelpCircle className="w-3.5 h-3.5 text-[#EC268F]" /> {eyebrow}
         </span>
-        <h2 className="font-extrabold text-2xl md:text-4xl text-[#221B2B] dark:text-[#F3EFF6] mt-3 tracking-tight">{title}</h2>
+        <h2 className="font-extrabold text-2xl md:text-4xl text-[#221B2B] dark:text-[#F3EFF6] mt-3 tracking-tight">{titleCase(title)}</h2>
         <p className="text-xs text-gray-500 dark:text-[#9B8EA9] leading-relaxed mt-2 font-medium">{description}</p>
       </div>
 
@@ -47,12 +49,12 @@ export default function FaqSection({
                 aria-expanded={expanded}
                 className="storefront-faq-trigger w-full flex items-center justify-between gap-4 px-6 py-4 text-left cursor-pointer hover:bg-white dark:hover:bg-white/10 transition-colors"
               >
-                <span className="storefront-faq-question flex-1 text-left text-xs md:text-sm font-extrabold text-[#221B2B] dark:text-[#F3EFF6]">{faq.question}</span>
-                <span className={`storefront-faq-caret ml-auto w-8 h-8 rounded-full bg-[#5D3E85]/10 dark:bg-[#EC268F]/20 text-[#5D3E85] dark:text-[#EC268F] flex items-center justify-center shrink-0 transition-transform ${expanded ? 'rotate-180 bg-[#5D3E85] dark:bg-[#EC268F] text-white' : ''}`}>
+                <span className="storefront-faq-question flex-1 text-left text-xs md:text-sm font-extrabold text-[#221B2B] dark:text-[#F3EFF6]">{titleCase(faq.question)}</span>
+                <span className={`storefront-faq-caret ml-auto w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform ${expanded ? 'rotate-180 bg-[#5D3E85] dark:bg-[#EC268F] text-white' : 'bg-[#5D3E85]/10 dark:bg-[#EC268F]/20 text-[#5D3E85] dark:text-[#EC268F]'}`}>
                   <ChevronDown className="w-4 h-4" />
                 </span>
               </button>
-              <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+              <div aria-hidden={!expanded} className={`grid transition-[grid-template-rows] duration-300 ease-out ${expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                 <div className="overflow-hidden">
                   <div
                     className="px-6 pb-6 text-xs md:text-sm leading-relaxed text-gray-600 dark:text-[#C9BED4] border-t border-gray-100 dark:border-white/10 pt-4 font-medium"
@@ -72,6 +74,7 @@ export default function FaqSection({
           </Link>
         </div>
       )}
+      {!isLoading && children}
     </section>
   );
 }

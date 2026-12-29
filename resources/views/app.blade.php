@@ -78,6 +78,7 @@
             default => null,
         };
     @endphp
+    @viteReactRefresh
     @vite(array_values(array_filter(['resources/css/app.css', 'resources/js/app.jsx', $pageEntry])))
     @if (request()->is('shop'))
         <link rel="preload" as="image" href="/images/banners/shop_hero_banner.webp" fetchpriority="high">

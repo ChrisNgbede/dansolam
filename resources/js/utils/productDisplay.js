@@ -1,12 +1,17 @@
+import { titleCase } from './titleCase';
+
 // Normalises raw catalogue names for display without changing the stored data.
 //   "Foot cream Solution (New)50g"         -> Foot Cream Solution · 50g · New
 //   "Glowing Black Soap(New Formula) 250g" -> Glowing Black Soap · 250g · "New formula" · New
 //   "3 SET (Discoloration Oil,  Whitening Body Polish Soap and Scrub)"
 //                                          -> 3-Piece Set · "Discoloration Oil, Whitening Body Polish Soap & Scrub" · Set
-//   "3 Set of Essential Oil 250g Each"     -> Set of 3 · 3 × 250g · "Essential Oil" · Set
+//   "3 Set of Essential Oil 250g Each"     -> Set Of 3 · 3 × 250g · "Essential Oil" · Set
 
 const SIZE = /(\d+(?:\.\d+)?)\s?(g|kg|ml|l|cl|oz)\b/i;
-const SMALL_WORDS = new Set(['and', 'or', 'of', 'the', 'with', 'for', 'a', 'an', 'in', 'on', '&']);
+
+
+// Catalogue imports sometimes contain all-caps names. Keep short acronyms.
+const productTitle = text => titleCase(text.replace(/\b[A-Z]{4,}\b/g, word => word.toLowerCase()));
 
 const tidy = (text) => text
   .replace(/\s*\(\s*/g, ' (')
@@ -14,18 +19,6 @@ const tidy = (text) => text
   .replace(/\s+,/g, ',')
   .replace(/\s{2,}/g, ' ')
   .trim();
-
-function titleCase(text) {
-  return text.split(' ').map((word, i) => {
-    if (!word) return word;
-    const lower = word.toLowerCase();
-    if (i > 0 && SMALL_WORDS.has(lower)) return lower;
-    // Keep deliberate inner capitals (HerbaGlow, SPF).
-    if (/[A-Z]/.test(word.slice(1)) && word !== word.toUpperCase()) return word;
-    if (word.length <= 3 && word === word.toUpperCase() && /[A-Z]/.test(word)) return word; // SPF
-    return lower.charAt(0).toUpperCase() + lower.slice(1);
-  }).join(' ');
-}
 
 const sentence = (text) => {
   const t = text.trim();
@@ -62,8 +55,8 @@ export function formatProductName(rawName = '') {
   const setOf = raw.match(/^(\d+)\s*set\s+of\s+(.+?)\s+(\d+(?:\.\d+)?\s?(?:g|kg|ml|l|cl|oz))\s*each$/i);
   if (setOf) {
     return {
-      name: `Set of ${setOf[1]}`,
-      subline: titleCase(setOf[2]),
+      name: `Set Of ${setOf[1]}`,
+      subline: productTitle(setOf[2]),
       size: `${setOf[1]} × ${setOf[3].replace(/\s/g, '')}`,
       badge: 'Set',
       isNew,
@@ -110,7 +103,7 @@ export function formatProductName(rawName = '') {
   raw = tidy(raw.replace(/\([^)]*\)/g, ' '));
 
   return {
-    name: titleCase(raw),
+    name: productTitle(raw),
     subline: notes.join(' · '),
     size,
     badge: badge || (isNew ? 'New' : null),

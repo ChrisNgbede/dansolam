@@ -1,4 +1,5 @@
-import { getCurrencySymbol } from '../../utils/currency';
+import { titleCase } from '../../utils/titleCase';
+import { checkoutAmount, getCurrencySymbol } from '../../utils/currency';
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { toast as systemToast } from '../../components/ui/ToastProvider';
@@ -623,7 +624,7 @@ export default function Checkout() {
         style={{ background: 'radial-gradient(circle, rgba(236,38,143,0.20) 0%, rgba(93,62,133,0.16) 42%, transparent 70%)' }}
       />
 
-      <div className="max-w-6xl mx-auto px-4 md:px-8 pt-24 sm:pt-28 md:pt-32 pb-16 flex flex-col gap-8 relative z-10">
+      <div className="purchase-flow store-content pt-24 sm:pt-28 md:pt-32 pb-16 flex flex-col gap-8 relative z-10">
         <SEO title="Secure Checkout" description="Secure payment and delivery checkout options for Dansolam." />
       
         {/* Step Progress Bar */}
@@ -638,23 +639,23 @@ export default function Checkout() {
         </Link>
 
         {/* 2-Column Responsive Checkout Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative">
+        <div className="purchase-grid relative">
           
           {/* Left Main Content (Forms & Flows) */}
-          <div className="lg:col-span-8 flex flex-col gap-6 w-full">
+          <div className="min-w-0 flex flex-col gap-6 w-full">
 
             {/* STEP 1: AUTHENTICATION GATE (Required to proceed) */}
             {!customer ? (
-              <div className="bg-white dark:bg-[#1E1528] border-2 border-[#5D3E85]/20 dark:border-[#EC268F]/30 rounded-3xl p-6 sm:p-8 shadow-md flex flex-col gap-6 text-left relative overflow-hidden">
+              <div className="purchase-panel p-6 sm:p-8 shadow-md flex flex-col gap-6 text-left relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-[#5D3E85]/10 to-transparent rounded-bl-full pointer-events-none" />
                 
                 <div className="flex flex-col gap-1.5 border-b border-gray-100 dark:border-white/10 pb-4">
                   <div className="flex items-center gap-2">
                     <span className="w-6 h-6 rounded-full bg-[#5D3E85] dark:bg-[#EC268F] text-white font-extrabold text-xs flex items-center justify-center">1</span>
-                    <h2 className="font-extrabold text-xl text-[#221B2B] dark:text-[#F3EFF6]">Account Authentication</h2>
+                    <h2 className="font-extrabold text-xl text-[#221B2B] dark:text-[#F3EFF6]">Your Account</h2>
                   </div>
                   <p className="text-xs text-gray-500 dark:text-[#9B8EA9] pl-8">
-                    To complete your purchase, please log in to your account or create a new one. Your order tracking and receipts will be secured to your profile.
+                    Sign in or create an account to continue and keep track of your order.
                   </p>
                 </div>
 
@@ -670,7 +671,7 @@ export default function Checkout() {
                     }`}
                   >
                     <LogIn className="w-3.5 h-3.5" />
-                    <span>Existing Customer (Login)</span>
+                    <span>Sign In</span>
                   </button>
                   <button
                     type="button"
@@ -682,7 +683,7 @@ export default function Checkout() {
                     }`}
                   >
                     <UserPlus className="w-3.5 h-3.5" />
-                    <span>New Customer (Register)</span>
+                    <span>Create Account</span>
                   </button>
                 </div>
 
@@ -747,10 +748,10 @@ export default function Checkout() {
                     <button
                       type="submit"
                       disabled={authSubmitting}
-                      className="w-full sm:w-auto self-start px-8 py-3 bg-[#5D3E85] hover:bg-[#EC268F] text-white text-xs font-extrabold tracking-wider rounded-full flex items-center justify-center gap-2 shadow-md transition-all btn-spring cursor-pointer mt-2"
+                      className="purchase-cta w-full sm:w-auto self-start px-8 py-3 bg-[#5D3E85] hover:bg-[#EC268F] text-white text-xs font-extrabold tracking-wider rounded-full flex items-center justify-center gap-2 shadow-md transition-all btn-spring cursor-pointer mt-2"
                     >
                       {authSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
-                      <span>Login & Continue to Checkout</span>
+                      <span>Sign In to Continue</span>
                     </button>
                   </form>
                 )}
@@ -843,10 +844,10 @@ export default function Checkout() {
                     <button
                       type="submit"
                       disabled={authSubmitting}
-                      className="w-full sm:w-auto self-start px-8 py-3 bg-[#5D3E85] hover:bg-[#EC268F] text-white text-xs font-extrabold tracking-wider rounded-full flex items-center justify-center gap-2 shadow-md transition-all btn-spring cursor-pointer mt-2"
+                      className="purchase-cta w-full sm:w-auto self-start px-8 py-3 bg-[#5D3E85] hover:bg-[#EC268F] text-white text-xs font-extrabold tracking-wider rounded-full flex items-center justify-center gap-2 shadow-md transition-all btn-spring cursor-pointer mt-2"
                     >
                       {authSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-                      <span>Create Account & Continue to Checkout</span>
+                      <span>Create Account</span>
                     </button>
                   </form>
                 )}
@@ -875,7 +876,7 @@ export default function Checkout() {
 
             {/* STEP 2: CHECKOUT DETAILS & DELIVERY FORM (Visible only when authenticated) */}
             {customer && (
-              <form onSubmit={handleCheckoutSubmit} noValidate className="bg-white dark:bg-[#1E1528] border border-[#EADBEE] dark:border-white/10 rounded-3xl p-6 md:p-8 shadow-xs flex flex-col gap-6 text-left animate-slide-in">
+              <form onSubmit={handleCheckoutSubmit} noValidate className="purchase-panel p-6 md:p-8 shadow-xs flex flex-col gap-6 text-left animate-slide-in">
                 
                 <div className="flex items-center justify-between border-b border-gray-100 dark:border-white/10 pb-4">
                   <div className="flex items-center gap-2">
@@ -1228,7 +1229,7 @@ export default function Checkout() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-4 bg-[#5D3E85] hover:bg-[#EC268F] text-white text-xs font-extrabold tracking-wider rounded-full flex items-center justify-center gap-1.5 shadow-md transition-all duration-300 hover:scale-[1.01] active:scale-[0.98] cursor-pointer btn-spring"
+                  className="purchase-cta w-full py-4 bg-[#5D3E85] hover:bg-[#EC268F] text-white text-xs font-extrabold tracking-wider rounded-full flex items-center justify-center gap-1.5 shadow-md transition-all duration-300 hover:scale-[1.01] active:scale-[0.98] cursor-pointer btn-spring"
                 >
                   {loading ? (
                     <>
@@ -1249,8 +1250,8 @@ export default function Checkout() {
           </div>
 
           {/* Right Column: Floating Sticky Order Summary Card */}
-          <div className="lg:col-span-4 w-full">
-            <div className="sticky top-24 z-30 bg-white/95 dark:bg-[#1E1528]/95 backdrop-blur-xl border border-[#EADBEE] dark:border-white/10 rounded-3xl p-6 shadow-xl flex flex-col gap-4 text-left transition-all duration-300">
+          <div className="min-w-0 w-full self-stretch">
+            <div className="sticky top-24 z-30 purchase-panel purchase-summary border border-[#EADBEE] dark:border-white/10 rounded-3xl p-6 shadow-xl flex flex-col gap-4 text-left transition-all duration-300">
               <div className="flex items-center justify-between border-b border-gray-100 dark:border-white/10 pb-3">
                 <h3 className="font-extrabold text-[#221B2B] dark:text-[#F3EFF6] text-lg">Your Order</h3>
                 <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#5D3E85]/10 text-[#5D3E85] dark:text-[#EC268F]">
@@ -1262,12 +1263,13 @@ export default function Checkout() {
               <div className="flex flex-col gap-2 max-h-[35vh] overflow-y-auto pr-1.5 overscroll-contain">
                 {items.map((item) => (
                   <div key={`${item.product_id}-${item.product_variant_id}`} className="flex justify-between items-center gap-3 text-xs p-2.5 bg-[#FAF7FC] dark:bg-white/5 rounded-2xl border border-gray-100 dark:border-white/10 shadow-3xs">
+                    {item.image && <img className="size-12 rounded-xl object-cover" src={item.image} alt="" />}
                     <div className="min-w-0 flex-1">
-                      <span className="font-extrabold text-[#221B2B] dark:text-[#F3EFF6] truncate block leading-tight">{item.name}</span>
+                      <span className="font-extrabold text-[#221B2B] dark:text-[#F3EFF6] block leading-snug">{titleCase(item.name)}</span>
                       <span className="text-[9px] text-gray-400 dark:text-[#9B8EA9] block mt-0.5 truncate">{item.variant_label || 'Standard selection'}</span>
                     </div>
                     <div className="shrink-0 text-right flex flex-col items-end gap-1">
-                      <span className="font-extrabold text-[#221B2B] dark:text-[#F3EFF6]">{currencySymbol}{(item.price * item.quantity).toLocaleString()}</span>
+                      <span className="font-extrabold text-[#221B2B] dark:text-[#F3EFF6]">{currencySymbol}{checkoutAmount(item.price * item.quantity)}</span>
                       <span className="inline-flex min-w-5 h-5 px-1.5 items-center justify-center rounded-full bg-[#5D3E85]/15 dark:bg-[#EC268F]/20 text-[#5D3E85] dark:text-[#EC268F] text-[9px] font-extrabold">×{item.quantity}</span>
                     </div>
                   </div>
@@ -1278,13 +1280,13 @@ export default function Checkout() {
               <div className="border-t border-gray-100 dark:border-white/10 pt-4 flex flex-col gap-2.5 text-xs text-gray-600 dark:text-[#C9BED4]">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-gray-500 dark:text-[#9B8EA9]">Subtotal</span>
-                  <span className="font-extrabold text-[#221B2B] dark:text-[#F3EFF6]">{currencySymbol}{getSubtotal().toLocaleString()}</span>
+                  <span className="font-extrabold text-[#221B2B] dark:text-[#F3EFF6]">{currencySymbol}{checkoutAmount(getSubtotal())}</span>
                 </div>
 
                 {getDiscountAmount() > 0 && (
                   <div className="flex justify-between items-center text-xs text-green-600 dark:text-green-400">
                     <span>Discount Code</span>
-                    <span className="font-bold">-{currencySymbol}{getDiscountAmount().toLocaleString()}</span>
+                    <span className="font-bold">-{currencySymbol}{checkoutAmount(getDiscountAmount())}</span>
                   </div>
                 )}
 
@@ -1297,7 +1299,7 @@ export default function Checkout() {
                     </div>
                   ) : getAppliedShippingRates().map((rateLine, idx) => (
                     <div key={idx} className="flex justify-between items-center text-xs">
-                      <span className="text-gray-500 dark:text-[#9B8EA9] truncate pr-2">Shipping · {rateLine.name}</span>
+                      <span className="text-gray-500 dark:text-[#9B8EA9] pr-2">Shipping · {rateLine.name}</span>
                       <span className="font-semibold text-[#221B2B] dark:text-[#F3EFF6] shrink-0">
                         {rateLine.amount === 0
                           ? <span className="text-emerald-600 dark:text-emerald-400 font-bold">Free</span>
@@ -1309,11 +1311,11 @@ export default function Checkout() {
 
                 <div className="flex justify-between items-center gap-4 border-t border-gray-100 dark:border-white/10 pt-3 text-[#221B2B] dark:text-[#F3EFF6] mt-0.5">
                   <div className="flex flex-col">
-                    <span className="font-bold text-xs  tracking-wider text-gray-400 dark:text-[#9B8EA9]">Total Due</span>
+                    <span className="font-bold text-xs  tracking-wider text-gray-400 dark:text-[#9B8EA9]">{getAppliedShippingRates().length ? 'Total Due' : 'Before Shipping'}</span>
                     <span className="text-[9px] text-gray-400 dark:text-[#9B8EA9]">VAT & Taxes Included</span>
                   </div>
                   <span className="text-[#5D3E85] dark:text-[#EC268F] text-2xl md:text-3xl font-extrabold leading-none text-right">
-                    {currencySymbol}{getTotal(settings).toLocaleString()}
+                    {currencySymbol}{checkoutAmount(getTotal(settings))}
                   </span>
                 </div>
               </div>
@@ -1342,7 +1344,7 @@ export default function Checkout() {
 
       {showPaystackModal && createdOrderDetails && createPortal(
         <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-[999999] flex items-center justify-center p-4 overflow-y-auto overscroll-contain">
-          <div className="bg-white dark:bg-[#1E1528] rounded-3xl p-7 max-w-md w-full shadow-2xl flex flex-col gap-6 text-center border border-[#EADBEE] dark:border-white/12 animate-scale-up my-auto relative z-10">
+          <div className="purchase-panel p-7 max-w-md w-full shadow-2xl flex flex-col gap-6 text-center border border-[#EADBEE] dark:border-white/12 animate-scale-up my-auto relative z-10">
             
             {/* Gateway Icon / Logo Badge */}
             <div className={`w-16 h-16 rounded-2xl flex items-center justify-center text-white mx-auto font-bold shadow-lg p-2.5 ${
@@ -1362,7 +1364,7 @@ export default function Checkout() {
                 {paymentMethod === 'paypal' ? 'PayPal Gateway' : 'Secure Online Payment'}
               </span>
               <h3 className="font-extrabold text-xl text-[#221B2B] dark:text-[#F3EFF6]">
-                {paymentMethod === 'paypal' ? 'Complete purchase with PayPal' : 'Complete secure payment'}
+                {titleCase(paymentMethod === 'paypal' ? 'Complete purchase with PayPal' : 'Complete secure payment')}
               </h3>
               <p className="text-xs text-gray-500 dark:text-[#9B8EA9] mt-1.5 leading-relaxed">
                 {paymentMethod === 'paypal'
@@ -1438,7 +1440,7 @@ export default function Checkout() {
               <PayPalCardFields
                 paypalOrderId={createdOrderDetails.paypal_order_id}
                 orderNumber={createdOrderDetails.order_number}
-                amountLabel={`${currencySymbol}${parseFloat(createdOrderDetails?.total_amount || getTotal(settings)).toLocaleString()}`}
+                amountLabel={`${currencySymbol}${checkoutAmount(parseFloat(createdOrderDetails?.total_amount || getTotal(settings)))}`}
                 onSuccess={handlePayPalCardSuccess}
                 onFallbackRequired={() => setCardFieldsUnavailable(true)}
               />
@@ -1456,7 +1458,7 @@ export default function Checkout() {
               </div>
               <div className="flex justify-between text-gray-500 dark:text-[#9B8EA9] pt-2 border-t border-gray-200/50 dark:border-white/10">
                 <span className="font-bold text-gray-700 dark:text-[#C9BED4]">Total Payable</span>
-                <span className="font-extrabold text-[#5D3E85] dark:text-[#EC268F] text-base">{currencySymbol}{parseFloat(createdOrderDetails?.total_amount || getTotal(settings)).toLocaleString()}</span>
+                <span className="font-extrabold text-[#5D3E85] dark:text-[#EC268F] text-base">{currencySymbol}{checkoutAmount(parseFloat(createdOrderDetails?.total_amount || getTotal(settings)))}</span>
               </div>
             </div>
 

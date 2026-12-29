@@ -1,3 +1,5 @@
+import { titleCase } from '../../utils/titleCase';
+import { heroScrim } from '../../utils/heroScrim';
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -21,6 +23,13 @@ export default function HeroSliderSection({ banners = [], settings = {}, isLoadi
     : (index - (ringImages.length - 1) / 2) * (ringSweep / Math.max(1, ringImages.length - 1)));
 
   const isFullBleed = activeSlide.layout_mode === 'full';
+  // Set per slide in Admin → Hero, because each full-bleed image leaves room in a different place.
+  const textPosition = activeSlide.text_position || 'left';
+  const textTone = activeSlide.text_tone || 'light';
+  const darkText = isFullBleed && textTone === 'dark';
+  const centred = isFullBleed && textPosition === 'center';
+  const fullBleedPlacement = { left: 'max-w-3xl', center: 'max-w-3xl self-center items-center text-center', right: 'max-w-2xl self-end' }[textPosition];
+  const hasStat = activeSlide.top_kicker && activeSlide.show_highlights !== false;
   const isFirstSlide = currentIndex === 0;
   const storeName = settings.ecommerce_name || 'Dansolam';
   const storeTagline = settings.brand_tagline || settings.tagline || '100% organic body creams, oils, scrubs and soaps.';
@@ -82,7 +91,7 @@ export default function HeroSliderSection({ banners = [], settings = {}, isLoadi
     return (
       <section className="relative w-full overflow-hidden bg-gradient-to-br from-[#5D3E85] via-[#4A2B68] to-[#2A1740] text-white">
         <div className={`relative z-10 max-w-7xl mx-auto px-6 sm:px-12 pt-32 sm:pt-40 pb-20 sm:pb-28 ${placeholderHeight} flex flex-col justify-center gap-6`}>
-          <h1 className="font-serif font-bold text-[38px] sm:text-[48px] lg:text-[60px] leading-[1.1] max-w-3xl">
+          <h1 className="font-extrabold text-[38px] sm:text-[48px] lg:text-[60px] leading-[1.1] max-w-3xl">
             {storeName}
           </h1>
           <p className="text-base sm:text-lg text-white/85 max-w-[44ch] leading-relaxed">
@@ -109,7 +118,7 @@ export default function HeroSliderSection({ banners = [], settings = {}, isLoadi
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       className={`group relative overflow-hidden w-full transition-all duration-1000 ease-out ${
-        isFullBleed ? 'min-h-[620px] sm:min-h-[720px] lg:min-h-[780px] flex items-center' : 'min-h-[580px] sm:min-h-[660px]'
+        isFullBleed ? 'min-h-[min(76svh,780px)] flex items-center' : 'min-h-[580px] sm:min-h-[660px]'
       }`}
     >
       {/* Full-bleed subtle top-right ambient glow */}
@@ -140,39 +149,33 @@ export default function HeroSliderSection({ banners = [], settings = {}, isLoadi
           />
         )}
         
-        {/* Gradient overlays for text readability */}
-        {/* 1. Diagonal & Vertical Left-to-Bottom gradient: soft darkness stretching downwards to cover the full text area while keeping imagery bright */}
-        <div className="absolute inset-0 bg-gradient-to-tr from-black/75 via-black/45 to-transparent dark:from-[#0B0610]/85 dark:via-[#0B0610]/55 dark:to-transparent" />
-        
-        {/* 2. Top-to-Bottom gentle wash that stretches downwards into the footer border */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/25 to-black/70 dark:from-[#0B0610]/50 dark:via-black/20 dark:to-[#17101F]" />
-        
-        {/* 3. Soft localized reading scrim focused gently on the text zone */}
-        <div 
-          className="absolute inset-0 pointer-events-none"
-          style={{ background: 'radial-gradient(circle at 18% 45%, rgba(0,0,0,0.40) 0%, rgba(0,0,0,0.15) 60%, transparent 100%)' }}
-        />
+        {/* Fade on the text's side only; phones add an even wash because the text spans the image. */}
+        <div className="absolute inset-0" style={{ background: heroScrim(textPosition, textTone) }} />
+        <div className={`absolute inset-0 md:hidden ${darkText ? 'bg-white/50' : 'bg-[#0B0610]/40'}`} />
       </div>
 
       {/* MAIN CONTAINER CONTENT */}
       <div
-        className={`relative z-10 px-6 sm:px-12 pt-28 sm:pt-36 pb-20 sm:pb-28 max-w-7xl mx-auto w-full transition-all duration-700 ${
+        className={`relative z-10 px-6 sm:px-12 max-w-7xl mx-auto w-full transition-all duration-700 ${
           isFullBleed
-            ? 'flex flex-col justify-center'
-            : 'grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center'
+            // Kept short of the screen height so the next section shows below the hero.
+            ? 'flex flex-col justify-center pt-[clamp(6.75rem,17svh,9.5rem)] pb-20'
+            : 'pt-28 sm:pt-36 pb-20 sm:pb-28 grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-8 sm:gap-12 lg:gap-16 items-center'
         }`}
       >
         {/* Left Column Text & CTAs (Fades & translates smoothly between slides) */}
         <div
           key={`text-${activeSlide.id}-${currentIndex}`}
-          className={`flex flex-col gap-7 sm:gap-8 transition-all duration-500 animate-in fade-in slide-in-from-left-4 ${
-            isFullBleed ? 'max-w-2xl text-white' : ''
+          className={`hero-copy flex flex-col transition-all duration-500 animate-in fade-in slide-in-from-left-4 ${
+            isFullBleed ? `${fullBleedPlacement} gap-[clamp(1rem,2.8svh,1.75rem)] ${darkText ? 'text-[#221B2B]' : 'text-white'}` : 'gap-5 sm:gap-8'
           }`}
         >
           {activeSlide.eyebrow && activeSlide.show_eyebrow !== false && (
             <span
-              className={`self-start px-4 py-1.5 rounded-full text-[13px] font-bold ${
-                isFullBleed
+              className={`${centred ? 'self-center' : 'self-start'} px-4 py-1.5 rounded-full text-[13px] font-bold ${
+                darkText
+                  ? 'border border-[#5D3E85]/50 text-[#4A2B68] bg-white/60'
+                  : isFullBleed
                   ? 'border border-[#E5C158]/70 text-[#E5C158] bg-[#E5C158]/20 backdrop-blur-md shadow-sm'
                   : 'border border-[#5D3E85]/40 dark:border-[#E5C158]/40 text-[#5D3E85] dark:text-[#E5C158] bg-[#5D3E85]/5 dark:bg-[#E5C158]/10'
               }`}
@@ -182,16 +185,16 @@ export default function HeroSliderSection({ banners = [], settings = {}, isLoadi
           )}
 
           <h1
-            className={`font-extrabold text-[38px] sm:text-[48px] lg:text-[60px] leading-[1.1] tracking-[-0.02em] ${
-              isFullBleed ? 'text-white [text-shadow:_0_2px_12px_rgba(0,0,0,0.65)]' : 'text-[#221B2B] dark:text-[#F3EFF6]'
+            className={`font-extrabold leading-[1.1] tracking-[-0.02em] ${
+              isFullBleed ? 'text-[clamp(1.75rem,min(8.4vw,6svh),3.5rem)] text-balance! ' + (darkText ? 'text-[#221B2B]' : 'text-white [text-shadow:_0_2px_12px_rgba(0,0,0,0.65)]') : 'text-[clamp(1.875rem,9vw,2.5rem)] sm:text-[48px] lg:text-[60px] text-[#221B2B] dark:text-[#F3EFF6]'
             }`}
           >
-            {activeSlide.title}{' '}
+            {titleCase(activeSlide.title)}{' '}
             {activeSlide.accent_title && (
               <>
                 <br />
-                <span className={`font-serif font-normal ${isFullBleed ? 'text-[#E5C158] [text-shadow:_0_2px_12px_rgba(0,0,0,0.65)]' : 'text-[#221B2B] dark:text-[#F3EFF6]'}`}>
-                  {activeSlide.accent_title}
+                <span className={`${darkText ? 'text-[#5D3E85]' : isFullBleed ? 'text-[#E5C158] [text-shadow:_0_2px_12px_rgba(0,0,0,0.65)]' : 'text-[#221B2B] dark:text-[#F3EFF6]'}`}>
+                  {titleCase(activeSlide.accent_title)}
                 </span>
               </>
             )}
@@ -199,8 +202,8 @@ export default function HeroSliderSection({ banners = [], settings = {}, isLoadi
 
           {activeSlide.subtitle && (
             <p
-              className={`text-base sm:text-[17px] leading-[1.7] max-w-[44ch] ${
-                isFullBleed ? 'text-white/95 font-medium [text-shadow:_0_1px_8px_rgba(0,0,0,0.6)]' : 'text-[#5C5566] dark:text-[#C9BED4]'
+              className={`text-sm sm:text-[17px] leading-[1.65] max-w-[44ch] ${
+                darkText ? 'text-[#221B2B] font-medium' : isFullBleed ? 'text-white/95 font-medium [text-shadow:_0_1px_8px_rgba(0,0,0,0.6)]' : 'text-[#5C5566] dark:text-[#C9BED4]'
               }`}
             >
               {activeSlide.subtitle}
@@ -208,10 +211,10 @@ export default function HeroSliderSection({ banners = [], settings = {}, isLoadi
           )}
 
           {/* Action CTAs */}
-          <div className="flex flex-wrap items-center gap-3.5 pt-1">
+          <div className={`hero-actions flex flex-wrap items-center gap-3 sm:gap-3.5 pt-1 ${centred ? 'justify-center' : ''}`}>
             <Link
               to={activeSlide.link_url || '/shop'}
-              className="px-8.5 py-4.5 rounded-full bg-[#C9166F] hover:bg-[#EC268F] text-white font-bold text-sm shadow-xl flex items-center gap-2.5 transition-all btn-spring border border-white/20"
+              className={`${isFullBleed ? 'px-7 py-3.5' : 'px-8.5 py-4.5'} rounded-full bg-[#C9166F] hover:bg-[#EC268F] text-white font-bold text-sm shadow-xl flex items-center gap-2.5 transition-all btn-spring border border-white/20`}
             >
               <span>{activeSlide.primary_cta_label || 'Shop new arrivals'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -220,8 +223,10 @@ export default function HeroSliderSection({ banners = [], settings = {}, isLoadi
             {activeSlide.secondary_cta_label && (
               <Link
                 to={activeSlide.secondary_cta_url || '/pages/about-us'}
-                className={`px-7.5 py-4.5 rounded-full font-semibold text-sm transition-all btn-spring ${
-                  isFullBleed
+                className={`${isFullBleed ? 'px-6.5 py-3.5' : 'px-7.5 py-4.5'} rounded-full font-semibold text-sm transition-all btn-spring ${
+                  darkText
+                    ? 'border-2 border-[#221B2B]/50 bg-white/50 text-[#221B2B] hover:bg-[#221B2B] hover:text-white'
+                    : isFullBleed
                     ? 'border-2 border-white/60 bg-black/35 hover:bg-white hover:text-[#221B2B] text-white backdrop-blur-md shadow-md'
                     : 'border border-black/15 dark:border-white/24 text-[#221B2B] dark:text-[#F3EFF6] hover:bg-black/5 dark:hover:bg-white/10'
                 }`}
@@ -229,20 +234,23 @@ export default function HeroSliderSection({ banners = [], settings = {}, isLoadi
                 {activeSlide.secondary_cta_label}
               </Link>
             )}
+
+            {hasStat && isFullBleed && (
+              <div className={`max-sm:hidden flex flex-col gap-1 pl-5 ml-1.5 border-l text-left ${darkText ? 'border-[#221B2B]/30 text-[#221B2B]' : 'border-white/35 text-white [text-shadow:_0_1px_6px_rgba(0,0,0,0.5)]'}`}>
+                <span className="text-lg font-extrabold tracking-tight leading-none">{activeSlide.top_kicker}</span>
+                <span className="text-xs font-medium leading-tight">{activeSlide.top_text}</span>
+              </div>
+            )}
           </div>
 
-          {/* Stats row (only when provided by the banner) */}
-          {activeSlide.top_kicker && activeSlide.show_highlights !== false && (
-          <div
-            className={`flex items-center gap-8 pt-6.5 border-t ${
-              isFullBleed ? 'border-white/25' : 'border-black/8 dark:border-white/12'
-            }`}
-          >
+          {/* Stats row (only when provided by the banner); full-bleed slides show it beside the buttons. */}
+          {hasStat && !isFullBleed && (
+          <div className="flex items-center gap-8 pt-6.5 border-t border-black/8 dark:border-white/12">
             <div className="flex flex-col gap-1">
-              <span className={`text-[26px] font-extrabold tracking-tight leading-none ${isFullBleed ? 'text-white [text-shadow:_0_1px_6px_rgba(0,0,0,0.5)]' : 'text-[#221B2B] dark:text-[#F3EFF6]'}`}>
+              <span className="text-[26px] font-extrabold tracking-tight leading-none text-[#221B2B] dark:text-[#F3EFF6]">
                 {activeSlide.top_kicker}
               </span>
-              <span className={`text-xs ${isFullBleed ? 'text-white/85 font-medium' : 'text-[#5C5566] dark:text-[#9C90A9]'}`}>
+              <span className="text-xs text-[#5C5566] dark:text-[#9C90A9]">
                 {activeSlide.top_text}
               </span>
             </div>
@@ -260,7 +268,7 @@ export default function HeroSliderSection({ banners = [], settings = {}, isLoadi
           }`}
         >
           {/* Hero image container without any borders or shadows as requested */}
-          <div className={`relative h-[480px] sm:h-[580px] lg:h-[620px] rounded-[36px] sm:rounded-[44px] ${ringImages.length > 1 ? 'overflow-visible' : 'overflow-hidden bg-white dark:bg-[#1E1528]'}`}>
+          <div className={`relative h-[105vw] sm:h-[580px] lg:h-[620px] rounded-[36px] sm:rounded-[44px] ${ringImages.length > 1 ? 'overflow-visible' : 'overflow-hidden bg-white dark:bg-[#1E1528]'}`}>
             {ringImages.length > 1 ? (
               // Admin-set gallery: cards fan out evenly into a ring.
               <div
@@ -314,7 +322,7 @@ export default function HeroSliderSection({ banners = [], settings = {}, isLoadi
                   </span>
                 )}
                 <span className="text-[13px] font-bold text-[#221B2B] dark:text-[#F3EFF6] truncate leading-tight">
-                  {activeSlide.bottom_kicker}
+                  {titleCase(activeSlide.bottom_kicker)}
                 </span>
               </div>
             </div>

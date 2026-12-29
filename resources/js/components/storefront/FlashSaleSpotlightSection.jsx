@@ -1,3 +1,4 @@
+import { titleCase } from '../../utils/titleCase';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, Zap, Clock, ShoppingBag } from 'lucide-react';
@@ -235,7 +236,7 @@ export default function FlashSaleSpotlightSection({ settings = {}, flashSaleProd
 
             {/* Headline */}
             <h2 className="font-extrabold text-2xl sm:text-3xl md:text-4xl lg:text-[40px] leading-[1.12] tracking-tight text-white drop-shadow-xs">
-              {activeSlide.title}
+              {titleCase(activeSlide.title)}
             </h2>
 
             {/* Subtitle */}

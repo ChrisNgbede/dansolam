@@ -1,7 +1,9 @@
+import { titleCase } from '../../utils/titleCase';
+import PageBanner from '../../components/storefront/PageBanner';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Calendar, ArrowRight, BookOpen, Compass, ArrowLeft } from 'lucide-react';
+import { Calendar, ArrowRight, BookOpen, Compass } from 'lucide-react';
 import SEO from '../../components/seo/SEO';
 
 export default function Blog() {
@@ -38,7 +40,7 @@ export default function Blog() {
 
   if (isLoading) {
     return (
-      <div className="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 font-sans">
+      <div className="store-content py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 font-sans">
         {[...Array(6)].map((_, i) => (
           <div key={i} className="animate-pulse bg-white rounded-2xl h-80 w-full shadow-xs" />
         ))}
@@ -53,33 +55,13 @@ export default function Blog() {
         description="Skincare tips, body care guides and articles from Dansolam Beauty Home."
       />
 
-      <div className="max-w-[1400px] mx-auto px-3 sm:px-5 lg:px-6 pt-20 sm:pt-22 md:pt-24 pb-16 flex flex-col gap-6">
-        {/* Hero Banner Card - Compact, Wide, Back to Home Inside */}
-        <section className="h-[200px] sm:h-[240px] md:h-[270px] rounded-[28px] sm:rounded-[36px] overflow-hidden bg-gradient-to-br from-[#5D3E85] via-[#4A2B68] to-[#2A1740] relative shadow-md w-full">
-
-          {/* Header Action Buttons Inside Banner */}
-          <div className="absolute top-4 sm:top-5 left-4 sm:left-6 right-4 sm:right-6 flex justify-between items-center z-20">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-[11px] font-bold text-white shadow-sm transition-all duration-300 btn-spring"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Home</span>
-            </Link>
-          </div>
-
-          <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-7 md:p-9 text-left z-10">
-            <span className="text-[9px] sm:text-[10px] font-extrabold text-[#5D3E85] bg-white px-3.5 py-1 rounded-full  tracking-widest self-start mb-2 border border-white/40 shadow-sm">
-              Dansolam Blog
-            </span>
-            <h1 className="font-serif font-bold text-2xl sm:text-3xl md:text-4xl text-white leading-tight">
-              Beauty Guides & Skincare Articles
-            </h1>
-            <p className="text-[11px] sm:text-xs md:text-sm text-gray-200 mt-1 max-w-2xl font-sans leading-snug line-clamp-2">
-              Tips and guides on organic skincare and body care routines.
-            </p>
-          </div>
-        </section>
+      <div className="banner-layout mx-auto pt-20 sm:pt-22 md:pt-24 pb-16 flex flex-col gap-6">
+        <PageBanner
+          variant="blog"
+          eyebrow="Dansolam Blog"
+          title="Beauty Guides & Skincare Articles"
+          description="Tips and guides on organic skincare and body care routines."
+        />
 
         {articles.length > 0 ? (
           <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-2">
@@ -132,7 +114,7 @@ export default function Blog() {
                       </div>
 
                       <h3 className="font-extrabold text-[#221B2B] dark:text-[#F3EFF6] text-base group-hover:text-[#5D3E85] dark:group-hover:text-[#EC268F] transition-colors line-clamp-2 leading-snug mt-0.5">
-                        {art.title}
+                        {titleCase(art.title)}
                       </h3>
                       <p className="text-xs text-gray-500 dark:text-[#C9BED4] leading-relaxed line-clamp-3 mt-1 font-medium">
                         {excerpt || 'Read the full skincare articles on the Dansolam blog.'}

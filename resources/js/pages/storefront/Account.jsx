@@ -1,3 +1,4 @@
+import { titleCase } from '../../utils/titleCase';
 import { getCurrencySymbol } from '../../utils/currency';
 import React, { useState, useEffect } from 'react';
 import { toast as systemToast } from '../../components/ui/ToastProvider';
@@ -294,9 +295,9 @@ export default function Account() {
   // =========================================================================
   if (!customer) {
     return (
-      <div className="bg-white dark:bg-[#17101F] min-h-screen pt-28 sm:pt-36 pb-20 px-4 sm:px-6 md:px-12 font-sans transition-colors duration-300">
+      <div className="bg-white dark:bg-[#17101F] min-h-screen pt-28 sm:pt-36 pb-20 font-sans transition-colors duration-300">
         <SEO title="Sign In / Register | Dansolam Beauty Home" description="Log in or create a customer profile to view your orders, wishlist, and account settings." />
-        <div className="max-w-5xl mx-auto">
+        <div className="store-content">
 
           <div className="bg-white dark:bg-[#1E1528] rounded-[36px] overflow-hidden shadow-2xl flex flex-col md:flex-row min-h-[580px] border border-[#EADBEE] dark:border-white/10 text-left">
             {/* Left Column: Image/Banner (hidden on mobile) */}
@@ -314,7 +315,7 @@ export default function Account() {
                   SHOP Member
                 </span>
                 <h2 className="font-extrabold text-3xl leading-tight">
-                  {settings.auth_title || "Unlock Your Radiant Inner Glow"}
+                  {titleCase(settings.auth_title || "Unlock Your Radiant Inner Glow")}
                 </h2>
                 <p className="text-xs text-white/80 font-medium max-w-xs leading-relaxed">
                   {settings.auth_subtitle || "Join Dansolam Beauty Home for 100% organic skincare and body care."}
@@ -538,9 +539,9 @@ export default function Account() {
   // LOGGED-IN CUSTOMER PORTAL
   // =========================================================================
   return (
-    <div className="bg-white dark:bg-[#17101F] min-h-screen pt-28 sm:pt-36 pb-20 px-4 sm:px-6 md:px-12 font-sans transition-colors duration-300">
+    <div className="bg-white dark:bg-[#17101F] min-h-screen pt-28 sm:pt-36 pb-20 font-sans transition-colors duration-300">
       <SEO title="Customer Portal | Dansolam Beauty Home" description="Manage your customer account, size profiles, saved addresses and order inquiries." />
-      <div className="max-w-7xl mx-auto flex flex-col gap-8 text-left">
+      <div className="store-content flex flex-col gap-8 text-left">
 
         {/* Profile Header card */}
         <div className="bg-white dark:bg-[#1E1528] border border-[#EADBEE] dark:border-white/10 rounded-3xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">

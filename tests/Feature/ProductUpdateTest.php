@@ -50,6 +50,17 @@ class ProductUpdateTest extends TestCase
         ])->assertOk();
     }
 
+    public function test_a_simple_products_variant_does_not_keep_an_old_price(): void
+    {
+        $this->product->variants()->update(['price' => 20, 'sale_price' => 15]);
+
+        $this->update(['price' => 18]);
+
+        $variant = $this->product->variants()->first();
+        $this->assertNull($variant->price);
+        $this->assertNull($variant->sale_price);
+    }
+
     public function test_uploaded_images_are_saved_in_order(): void
     {
         $this->update(['images' => [url('/storage/uploads/new.webp'), '/storage/products/old.webp']]);

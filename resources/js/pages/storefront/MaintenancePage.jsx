@@ -1,3 +1,4 @@
+import { titleCase } from '../../utils/titleCase';
 import React, { useState, useEffect } from 'react';
 import { Clock, Mail, CheckCircle2, MessageSquare, ShieldCheck, ArrowRight, Lock, Wrench, RefreshCw, Phone, AlertCircle } from 'lucide-react';
 import SEO from '../../components/seo/SEO';
@@ -108,7 +109,7 @@ export default function MaintenancePage({ settings = {}, onBypass }) {
           {settings.logo_url ? (
             <img src={settings.logo_url} alt="Logo" className="h-9 w-auto object-contain" />
           ) : (
-            <div className="font-serif font-bold text-xl tracking-tight text-[#E5C158]">
+            <div className="font-sans font-bold text-xl tracking-tight text-[#E5C158]">
               {settings.ecommerce_name || 'Dansolam'}
             </div>
           )}
@@ -131,8 +132,8 @@ export default function MaintenancePage({ settings = {}, onBypass }) {
         </div>
 
         {/* Title & Subtitle */}
-        <h1 className="font-serif font-extrabold text-3xl md:text-5xl tracking-tight text-white mb-4 leading-tight">
-          {title}
+        <h1 className="font-sans font-extrabold text-3xl md:text-5xl tracking-tight text-white mb-4 leading-tight">
+          {titleCase(title)}
         </h1>
         <p className="text-gray-300 text-sm md:text-base leading-relaxed max-w-lg mb-8">
           {message}
@@ -168,7 +169,7 @@ export default function MaintenancePage({ settings = {}, onBypass }) {
         {/* VIP Early Access / Notify Me Form */}
         {showNewsletter && (
           <div className="w-full max-w-md bg-white/5 backdrop-blur-lg border border-white/10 rounded-3xl p-6 mb-8 shadow-2xl">
-            <h3 className="font-serif font-bold text-sm text-white mb-1">Get VIP Launch Notification</h3>
+            <h3 className="font-sans font-bold text-sm text-white mb-1">Get VIP Launch Notification</h3>
             <p className="text-xs text-gray-400 mb-4">Enter your email to receive an instant message when our doors reopen.</p>
 
             {subscribed ? (

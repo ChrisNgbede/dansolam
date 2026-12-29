@@ -1,8 +1,9 @@
+import { titleCase, withTitleCaseHeadings } from '../../utils/titleCase';
+import PageBanner from '../../components/storefront/PageBanner';
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Search, ChevronDown, ChevronUp, Ruler, Heart, HelpCircle, CheckCircle, Info, ShieldCheck, MessageCircle, Sun, Moon, Droplets, Shield, ArrowRight, Zap, Flame, Eye, Star } from 'lucide-react';
-import FaqSection from '../../components/storefront/FaqSection';
 import ShippingRatesContent from '../../components/storefront/ShippingRatesContent';
 import About from './About';
 import { cmsPageQuery } from '../../utils/pageQueries';
@@ -53,7 +54,7 @@ export default function PolicyPage() {
     return (
       <div className="max-w-md mx-auto text-center py-24 px-6 flex flex-col items-center gap-4">
         <Info className="w-9 h-9 text-[#EC268F]" aria-hidden="true" />
-        <h2 className="font-serif font-bold text-gray-800 dark:text-white text-lg">We couldn't load this page</h2>
+        <h2 className="font-serif font-bold text-gray-800 dark:text-white text-lg">We Couldn't Load This Page</h2>
         <p className="text-xs text-gray-500 dark:text-gray-400">Please check your connection and try again.</p>
         <button type="button" onClick={() => refetch()} className="px-6 py-3 bg-[#5D3E85] hover:bg-[#EC268F] text-white text-xs font-extrabold rounded-full shadow-md transition-all">
           Try Again
@@ -87,7 +88,7 @@ export default function PolicyPage() {
 
   return (
     <div className="bg-white dark:bg-[#17101F] min-h-screen font-sans pb-4 transition-colors duration-300 w-full">
-      <div className="max-w-[1400px] mx-auto px-3 sm:px-5 lg:px-6 pt-20 sm:pt-22 md:pt-24 pb-8 flex flex-col gap-6">
+      <div className="banner-layout mx-auto pt-20 sm:pt-22 md:pt-24 pb-8 flex flex-col gap-6">
         {/* ==========================================
           A. CUSTOM STYLED ABOUT-US PAGE
          ========================================== */}
@@ -100,6 +101,12 @@ export default function PolicyPage() {
                ========================================== */
             slug === 'faq' ? (
               <div className="flex flex-col gap-6 mt-2 text-left">
+                <PageBanner
+                  variant="faq"
+                  eyebrow="Customer care"
+                  title={page?.title || 'Frequently Asked Questions'}
+                  description={page?.subtitle || 'Find answers about products, orders and delivery.'}
+                />
                 {/* FAQ Search Bar */}
                 <div className="flex items-center relative">
                   <input
@@ -135,7 +142,7 @@ export default function PolicyPage() {
                             className="w-full text-left p-5 md:p-6 flex items-center justify-between gap-4 cursor-pointer"
                           >
                             <h4 className="font-extrabold text-[#221B2B] dark:text-[#F3EFF6] text-xs md:text-sm select-none leading-snug">
-                              {item.question}
+                              {titleCase(item.question)}
                             </h4>
                             <div className="p-1 rounded-lg text-gray-400 dark:text-[#9B8EA9] transition-colors shrink-0">
                               {isOpen ? <ChevronUp className="w-4 h-4 text-[#5D3E85] dark:text-[#EC268F]" /> : <ChevronDown className="w-4 h-4" />}
@@ -161,25 +168,12 @@ export default function PolicyPage() {
             ) : (
               /* Luxury HTML Content Card renderer for policy & CMS pages */
               <div className="flex flex-col gap-6 animate-fade-in text-left">
-                {/* Policy Header Card */}
-                <div className="bg-[#17101F] rounded-3xl p-6 sm:p-10 text-white relative overflow-hidden shadow-2xl border border-white/10 text-left">
-                  <div className="absolute inset-0 bg-gradient-to-tr from-[#5D3E85]/40 via-transparent to-[#EC268F]/20 pointer-events-none" />
-                  <div className="relative z-10 flex flex-col items-start gap-3">
-                    <span className="text-[10px] font-extrabold  tracking-widest text-[#EC268F] bg-white/10 backdrop-blur-md border border-white/20 px-3.5 py-1 rounded-full flex items-center gap-1.5 shadow-inner">
-                      {slug === 'privacy-policy' ? '🔒 Data Protection & Security' : slug === 'terms-conditions' ? '📜 Official Terms of Service' : slug === 'shipping-delivery' ? '🚚 Shipping & Delivery' : '🛡️ SHOP Policy'}
-                    </span>
-                    <h1 className="font-extrabold text-2xl sm:text-4xl text-white tracking-tight leading-tight">
-                      {page?.title || (isShippingPage ? 'Shipping & Delivery' : '')}
-                    </h1>
-                    {!isShippingPage && <div className="flex flex-wrap items-center gap-3 md:gap-4 text-[11px] text-white/70 mt-1 pt-3 border-t border-white/10 w-full font-medium">
-                      <span>Official Dansolam Policy</span>
-                      <span>•</span>
-                      <span>Verified 100% Organic & Secure Standard</span>
-                      <span>•</span>
-                      <span>SHOP Care Center</span>
-                    </div>}
-                  </div>
-                </div>
+                <PageBanner
+                  variant={isShippingPage ? 'shipping' : slug === 'privacy-policy' ? 'privacy' : 'policy'}
+                  eyebrow={isShippingPage ? 'Delivery information' : slug === 'privacy-policy' ? 'Data protection & security' : 'Dansolam policy'}
+                  title={page?.title || (isShippingPage ? 'Shipping & Delivery' : 'Store policy')}
+                  description={page?.subtitle}
+                />
 
                 {/* Main Content Glassmorphism Card */}
                 <div className="bg-white dark:bg-[#1E1528] rounded-3xl border border-[#EADBEE] dark:border-white/10 p-6 sm:p-10 md:p-12 shadow-sm relative overflow-hidden text-left text-[#221B2B] dark:text-[#F3EFF6]">
@@ -191,7 +185,7 @@ export default function PolicyPage() {
                   ) : (
                     <div
                       className="policy-prose-content prose prose-sm dark:prose-invert max-w-none text-gray-700 dark:text-[#C9BED4] leading-relaxed font-sans"
-                      dangerouslySetInnerHTML={{ __html: page?.content || '' }}
+                      dangerouslySetInnerHTML={{ __html: withTitleCaseHeadings(page?.content || '') }}
                     />
                   )}
 
@@ -203,7 +197,7 @@ export default function PolicyPage() {
                       </div>
                       <div>
                         <h4 className="font-extrabold text-[#221B2B] dark:text-[#F3EFF6] text-sm sm:text-base">
-                          Have questions regarding our policies or skincare routines?
+                          Have Questions Regarding Our Policies or Skincare Routines?
                         </h4>
                         <p className="text-xs text-gray-500 dark:text-[#9B8EA9] mt-0.5">
                           Our customer care agent is available on WhatsApp for guidance.

@@ -1,8 +1,10 @@
+import { titleCase } from '../../utils/titleCase';
+import PageBanner from '../../components/storefront/PageBanner';
 import { getCurrencySymbol } from '../../utils/currency';
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Search, CreditCard, ShoppingBag, MessageCircle, Landmark, Check, CheckCircle2, Banknote, ShieldCheck, Receipt, ArrowLeft, Truck, Store, Package } from 'lucide-react';
+import { Search, CreditCard, ShoppingBag, MessageCircle, Landmark, Check, CheckCircle2, Banknote, ShieldCheck, Receipt, Truck, Store, Package } from 'lucide-react';
 import SEO from '../../components/seo/SEO';
 import CheckoutStepper from '../../components/storefront/CheckoutStepper';
 import { useLiveValidation } from '../../hooks/useLiveValidation';
@@ -167,7 +169,7 @@ export default function OrderTracking() {
   const [paymentLabel, paymentClass] = PAYMENT_STATUS[order?.payment_status] || [humanise(order?.payment_status), PAYMENT_STATUS.refunded[1]];
   const address = order ? [order.delivery_address, order.delivery_city, order.delivery_state, order.delivery_postcode, order.delivery_country].filter(Boolean).join(', ') : '';
   const hasBankDetails = Boolean(settings.bank_name && settings.bank_account_number && settings.bank_account_name);
-  const card = 'bg-white dark:bg-[#1E1528] border border-[#E4D6EE] dark:border-white/10 rounded-3xl shadow-[0_1px_2px_rgba(34,27,43,0.05),0_12px_32px_-16px_rgba(93,62,133,0.28)] dark:shadow-none';
+  const card = 'purchase-panel shadow-[0_1px_2px_rgba(34,27,43,0.05),0_12px_32px_-16px_rgba(93,62,133,0.28)] dark:shadow-none';
   const Row = ({ label, children, strong }) => (
     <div className="flex items-start justify-between gap-4 py-2.5 border-b border-gray-100 dark:border-white/10 last:border-0">
       <dt className="text-xs text-gray-500 dark:text-[#9B8EA9] shrink-0">{label}</dt>
@@ -181,7 +183,7 @@ export default function OrderTracking() {
           <span className="w-8 h-8 rounded-xl bg-[#5D3E85]/10 dark:bg-[#EC268F]/15 text-[#5D3E85] dark:text-[#F9A8D4] flex items-center justify-center shrink-0">
             <Icon className="w-4 h-4" aria-hidden="true" />
           </span>
-          <span className="truncate">{title}</span>
+          <span className="truncate">{titleCase(title)}</span>
         </h3>
         {meta && <span className="text-xs font-semibold text-gray-500 dark:text-[#9B8EA9] shrink-0">{meta}</span>}
       </header>
@@ -197,7 +199,7 @@ export default function OrderTracking() {
           <ShieldCheck className="w-5 h-5" aria-hidden="true" />
         </span>
         <div>
-          <h3 className="text-base text-[#221B2B] dark:text-[#F3EFF6]">{order ? 'Questions about this order?' : 'Need help?'}</h3>
+          <h3 className="text-base text-[#221B2B] dark:text-[#F3EFF6]">{titleCase(order ? 'Questions about this order?' : 'Need help?')}</h3>
           <p className="text-xs text-gray-500 dark:text-[#9B8EA9] mt-0.5 leading-relaxed">For returns, product questions or delivery issues, our customer care team is on WhatsApp.</p>
         </div>
       </div>
@@ -217,45 +219,36 @@ export default function OrderTracking() {
     <div className="bg-white dark:bg-[#17101F] min-h-screen font-sans pb-20 transition-colors duration-300">
       <SEO title="Track Your Order - Dansolam Beauty Home" description="Track the real-time payment and delivery status of your order at Dansolam Beauty Home." />
 
-      <div className="max-w-[1400px] mx-auto px-3 sm:px-5 lg:px-6 pt-20 sm:pt-22 md:pt-24 pb-12 flex flex-col gap-8">
-        {/* Hero */}
-        <section className="rounded-[28px] sm:rounded-[36px] overflow-hidden bg-gradient-to-br from-[#5D3E85] via-[#4A2B68] to-[#2A1740] relative shadow-md w-full px-5 sm:px-8 md:px-10 pt-5 pb-8 sm:pb-10 flex flex-col gap-6">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 self-start px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-[11px] font-bold text-white transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Home</span>
-          </Link>
-          {(showOnlineSuccess || showCodPrompt || showBankTransferPrompt) && (
-            <div className="w-full max-w-xl hidden sm:block">
+      <div className="banner-layout mx-auto pt-20 sm:pt-22 md:pt-24 pb-12 flex flex-col gap-8">
+        <PageBanner
+          variant="tracking"
+          eyebrow="Live order tracking"
+          title="Track Your Order"
+          description="See your payment, packing and delivery progress in one place."
+          beforeTitle={(showOnlineSuccess || showCodPrompt || showBankTransferPrompt) && (
+            <div className="w-full max-w-xl">
               <CheckoutStepper currentStep={3} />
             </div>
           )}
-          <div className="flex flex-col gap-2 text-left">
-            <span className="text-[11px] font-bold text-[#5D3E85] bg-white px-3 py-1 rounded-full self-start">Live order tracking</span>
-            <h1 className="font-serif font-bold text-3xl md:text-4xl text-white leading-tight">Track Your Order</h1>
-            <p className="text-sm text-white/80 max-w-2xl leading-relaxed">See your payment, packing and delivery progress in one place.</p>
-          </div>
-        </section>
+        />
 
-        <section className="max-w-6xl mx-auto w-full flex flex-col gap-6 text-left">
+        <section className="flex flex-col gap-6 text-left">
           {/* Checkout confirmations */}
           {paymentConfirmed && (
-            <div className="rounded-3xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-5 sm:p-6 flex items-start gap-4 animate-scale-up">
+            <div className="purchase-notice rounded-3xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-5 sm:p-6 flex items-start gap-4 animate-scale-up">
               <span className="w-11 h-11 rounded-2xl bg-emerald-700 text-white flex items-center justify-center shrink-0"><CheckCircle2 className="w-6 h-6" aria-hidden="true" /></span>
               <div>
-                <h2 className="text-lg text-emerald-900 dark:text-emerald-200">Payment confirmed</h2>
+                <h2 className="text-lg text-emerald-900 dark:text-emerald-200">Payment Confirmed</h2>
                 <p className="text-sm text-emerald-800/80 dark:text-emerald-200/80 mt-0.5 leading-relaxed">Thank you for your order. We're preparing your items now and will keep this page updated.</p>
               </div>
             </div>
           )}
 
           {showCodPrompt && (
-            <div className="rounded-3xl border border-sky-200 dark:border-sky-500/30 bg-sky-50 dark:bg-sky-500/10 p-5 sm:p-6 flex items-start gap-4 animate-scale-up">
+            <div className="purchase-notice rounded-3xl border border-sky-200 dark:border-sky-500/30 bg-sky-50 dark:bg-sky-500/10 p-5 sm:p-6 flex items-start gap-4 animate-scale-up">
               <span className="w-11 h-11 rounded-2xl bg-sky-600 text-white flex items-center justify-center shrink-0"><Banknote className="w-6 h-6" aria-hidden="true" /></span>
               <div>
-                <h2 className="text-lg text-sky-900 dark:text-sky-200">Order placed: pay on delivery</h2>
+                <h2 className="text-lg text-sky-900 dark:text-sky-200">Order Placed: Pay On Delivery</h2>
                 <p className="text-sm text-sky-800/80 dark:text-sky-200/80 mt-0.5 leading-relaxed">Please have the order total ready to pay the courier when your parcel arrives.</p>
               </div>
             </div>
@@ -266,7 +259,7 @@ export default function OrderTracking() {
               <div className="flex items-start gap-4">
                 <span className="w-11 h-11 rounded-2xl bg-[#5D3E85] text-white flex items-center justify-center shrink-0"><Landmark className="w-6 h-6" aria-hidden="true" /></span>
                 <div>
-                  <h2 className="text-lg text-[#221B2B] dark:text-[#F3EFF6]">Complete your bank transfer</h2>
+                  <h2 className="text-lg text-[#221B2B] dark:text-[#F3EFF6]">Complete Your Bank Transfer</h2>
                   <p className="text-sm text-gray-500 dark:text-[#9B8EA9] mt-0.5 leading-relaxed">Your order is reserved. It will be prepared once the transfer arrives.</p>
                 </div>
               </div>
@@ -291,7 +284,7 @@ export default function OrderTracking() {
           {/* Search */}
           <div className={`${card} p-6 sm:p-8 flex flex-col gap-5`}>
             <div>
-              <h2 className="text-xl text-[#221B2B] dark:text-[#F3EFF6]">Find your order</h2>
+              <h2 className="text-xl text-[#221B2B] dark:text-[#F3EFF6]">Find Your Order</h2>
               <p className="text-sm text-gray-500 dark:text-[#9B8EA9] mt-1">Enter the order number from your confirmation email.</p>
             </div>
 

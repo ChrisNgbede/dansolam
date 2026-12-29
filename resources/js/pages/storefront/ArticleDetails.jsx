@@ -1,3 +1,4 @@
+import { titleCase, withTitleCaseHeadings } from '../../utils/titleCase';
 import React, { useState } from 'react';
 import { toast as systemToast } from '../../components/ui/ToastProvider';
 import { useParams, Link } from 'react-router-dom';
@@ -163,13 +164,13 @@ export default function ArticleDetails() {
   ];
 
   return (
-    <div className="bg-white dark:bg-[#17101F] min-h-screen pt-28 sm:pt-36 pb-20 px-4 md:px-8 font-sans text-left transition-colors duration-300">
+    <div className="bg-white dark:bg-[#17101F] min-h-screen pt-28 sm:pt-36 pb-20 font-sans text-left transition-colors duration-300">
       <SEO
         title={article.title}
         description={article.content ? article.content.replace(/<[^>]*>?/gm, '').slice(0, 155) : 'Read this article on Dansolam Beauty Home.'}
       />
 
-      <div className="max-w-6xl mx-auto">
+      <div className="store-content">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-[10px] text-gray-400 dark:text-[#9B8EA9] mb-6">
           <Link to="/" className="hover:text-[#5D3E85] dark:hover:text-[#EC268F] transition-colors font-semibold">Home</Link>
@@ -195,7 +196,7 @@ export default function ArticleDetails() {
                 </span>
               </div>
               <h1 className="font-extrabold text-2xl md:text-4xl text-[#221B2B] dark:text-[#F3EFF6] leading-tight">
-                {article.title}
+                {titleCase(article.title)}
               </h1>
             </div>
             {/* Cover image */}
@@ -216,7 +217,7 @@ export default function ArticleDetails() {
                 fontSize: '14px',
                 lineHeight: '1.8'
               }}
-              dangerouslySetInnerHTML={{ __html: article.content }}
+              dangerouslySetInnerHTML={{ __html: withTitleCaseHeadings(article.content) }}
             />
 
             {/* Social Share Bar */}
@@ -316,7 +317,7 @@ export default function ArticleDetails() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <h4 className="text-xs font-bold text-[#221B2B] dark:text-[#F3EFF6] group-hover:text-[#5D3E85] dark:group-hover:text-[#EC268F] transition-colors line-clamp-2 leading-snug">
-                            {a.title}
+                            {titleCase(a.title)}
                           </h4>
                           <span className="text-[9px] text-gray-400 dark:text-[#9B8EA9]">
                             {new Date(a.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}

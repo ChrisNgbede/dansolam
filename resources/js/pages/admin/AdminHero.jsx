@@ -4,6 +4,7 @@ import { Copy, Edit3, Eye, EyeOff, Image as ImageIcon, Plus, Save, Trash2, X } f
 import { apiFetch } from '../../hooks/useAuth';
 import ImageUploadField from '../../components/ui/ImageUploadField';
 import { toast as systemToast } from '../../components/ui/ToastProvider';
+import { heroScrim } from '../../utils/heroScrim';
 
 const emptySlide = {
   eyebrow: 'New Season Drops',
@@ -23,6 +24,8 @@ const emptySlide = {
   bottom_kicker: 'PRISM Glow Serum',
   bottom_text: 'Bestseller',
   layout_mode: 'default', // 'default' (split hero layout) or 'full' (full-bleed hero banner)
+  text_position: 'left',
+  text_tone: 'light',
   is_active: true,
   sort_order: 0,
 };
@@ -35,6 +38,48 @@ async function jsonRequest(url, options = {}) {
     throw new Error(errors || data.message || 'Unable to complete the request.');
   }
   return data;
+}
+
+const TEXT_POSITIONS = [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']];
+const TEXT_TONES = [['light', 'Light text'], ['dark', 'Dark text']];
+
+/** Full-bleed slides only: which side the text sits on and its colour, previewed on the slide's image. */
+function TextPlacement({ imageUrl, title, position, tone, onChange }) {
+  const align = { left: 'items-start text-left', center: 'items-center text-center', right: 'items-end text-left' }[position];
+  return (
+    <div className="space-y-4">
+      <div className="relative aspect-[16/7] rounded-2xl overflow-hidden bg-gray-200" aria-hidden="true">
+        {imageUrl && <img src={imageUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />}
+        <div className="absolute inset-0" style={{ background: heroScrim(position, tone) }} />
+        <div className={`absolute inset-0 p-5 flex flex-col justify-center ${align}`}>
+          <span className="w-1/2 text-base font-extrabold leading-tight line-clamp-3" style={{ color: tone === 'dark' ? '#221B2B' : '#fff' }}>
+            {title || 'Your heading'}
+          </span>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <ChoiceRow legend="Text side" name="text_position" options={TEXT_POSITIONS} value={position} onChange={onChange} />
+        <ChoiceRow legend="Text colour" name="text_tone" options={TEXT_TONES} value={tone} onChange={onChange} />
+      </div>
+      <p className="text-[11px] text-gray-500 leading-snug">Put the text on the emptier side of the image. That side fades dark behind light text, or light behind dark text.</p>
+    </div>
+  );
+}
+
+function ChoiceRow({ legend, name, options, value, onChange }) {
+  return (
+    <fieldset>
+      <legend className="admin-field-label">{legend}</legend>
+      <div className="flex gap-2">
+        {options.map(([key, label]) => (
+          <label key={key} className={`flex-1 text-center px-2 py-2.5 rounded-xl border-2 text-xs font-bold cursor-pointer transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#5D3E85] ${value === key ? 'border-[#5D3E85] bg-[#5D3E85]/5 text-gray-900' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}>
+            <input type="radio" name={name} value={key} checked={value === key} onChange={() => onChange(name, key)} className="sr-only" />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
 }
 
 export default function AdminHero() {
@@ -292,6 +337,16 @@ export default function AdminHero() {
                     <p className="text-[11px] text-gray-500 leading-snug">Image fills entire heading hero section with text & CTAs overlaid.</p>
                   </label>
                 </div>
+
+                {form.layout_mode === 'full' && (
+                  <TextPlacement
+                    imageUrl={form.image_url}
+                    title={form.title}
+                    position={form.text_position || 'left'}
+                    tone={form.text_tone || 'light'}
+                    onChange={updateField}
+                  />
+                )}
 
                 <SectionTitle>Campaign content</SectionTitle>
                 <Field label="Eyebrow / badge" value={form.eyebrow} onChange={(v) => updateField('eyebrow', v)} placeholder="New Season Drops" />

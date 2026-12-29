@@ -1,14 +1,14 @@
+import PageBanner from '../../components/storefront/PageBanner';
 import React, { useState } from 'react';
 import { toast as systemToast } from '../../components/ui/ToastProvider';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
-import { Mail, Phone, Clock, Send, MessageSquare, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { Mail, UserRound, Tag, Clock, Send, MessageSquare, CheckCircle2 } from 'lucide-react';
 import SEO from '../../components/seo/SEO';
 import FaqSection from '../../components/storefront/FaqSection';
 import SocialIcon from '../../components/ui/SocialIcon';
 import CaptchaWidget from '../../components/ui/CaptchaWidget';
 import { useLiveValidation } from '../../hooks/useLiveValidation';
-import { FieldMessage, PasswordStrength } from '../../components/ui/FieldMessage';
+import { FieldMessage } from '../../components/ui/FieldMessage';
 import * as rules from '../../utils/validators';
 
 export default function ContactUs() {
@@ -87,41 +87,21 @@ export default function ContactUs() {
         description="Get in touch with Dansolam Beauty Home. Contact us with questions about our organic skincare products and orders."
       />
 
-      <div className="max-w-[1400px] mx-auto px-3 sm:px-5 lg:px-6 pt-20 sm:pt-22 md:pt-24 pb-12 flex flex-col gap-6">
-        {/* Hero Banner Card - Compact, Wide, Back to Home Inside */}
-        <section className="h-[200px] sm:h-[240px] md:h-[270px] rounded-[28px] sm:rounded-[36px] overflow-hidden bg-gradient-to-br from-[#5D3E85] via-[#4A2B68] to-[#2A1740] relative shadow-md w-full">
+      <div className="banner-layout mx-auto pt-20 sm:pt-22 md:pt-24 pb-12 flex flex-col gap-6">
+        <PageBanner
+          variant="contact"
+          eyebrow="Get In Touch"
+          title="Contact Us"
+          description="Questions about our products, an order or delivery? Our team is here to help."
+        />
 
-          {/* Header Action Buttons Inside Banner */}
-          <div className="absolute top-4 sm:top-5 left-4 sm:left-6 right-4 sm:right-6 flex justify-between items-center z-20">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-[11px] font-bold text-white shadow-sm transition-all duration-300 btn-spring"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Home</span>
-            </Link>
-          </div>
-
-          <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-7 md:p-9 text-left z-10">
-            <span className="text-[9px] sm:text-[10px] font-extrabold text-[#5D3E85] bg-white px-3.5 py-1 rounded-full  tracking-widest self-start mb-2 border border-white/40 shadow-sm">
-              Get In Touch
-            </span>
-            <h1 className="font-serif font-bold text-2xl sm:text-3xl md:text-4xl text-white leading-tight">
-              Contact Us
-            </h1>
-            <p className="text-[11px] sm:text-xs md:text-sm text-gray-200 mt-1 max-w-2xl font-sans leading-snug line-clamp-2">
-              Questions about our products, an order or delivery? Our team is here to help.
-            </p>
-          </div>
-        </section>
-
-        <section className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Info Column */}
-          <div className="md:col-span-5 flex flex-col gap-6 text-left">
+          <div className="lg:col-span-5 flex flex-col gap-6 text-left">
 
             {/* Contact Details Card */}
-            <div className="bg-white dark:bg-[#1E1528] border border-[#EADBEE] dark:border-white/10 rounded-3xl p-8 shadow-sm flex flex-col gap-6 text-[#221B2B] dark:text-[#F3EFF6]">
-              <h3 className="font-extrabold text-[#221B2B] dark:text-[#F3EFF6] text-xl border-b border-gray-100 dark:border-white/10 pb-4">Contact Details</h3>
+            <div className="contact-panel">
+              <h2>Contact Details</h2>
 
               <div className="flex flex-col gap-6">
 
@@ -131,8 +111,8 @@ export default function ContactUs() {
                     <Mail className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[9px] text-gray-400 dark:text-[#9B8EA9] font-bold  tracking-wider block">Email Support</span>
-                    <a href={`mailto:${settings.support_email || settings.contact_email}`} className="text-xs text-gray-750 dark:text-[#F3EFF6] font-bold hover:text-[#EC268F] transition-colors block mt-0.5">
+                    <span className="text-[13px] text-[#604677] dark:text-[#DCC6EE] font-bold block">Email Support</span>
+                    <a href={`mailto:${settings.support_email || settings.contact_email}`} className="text-sm text-gray-700 dark:text-[#F3EFF6] font-bold hover:text-[#EC268F] transition-colors block mt-0.5">
                       {settings.support_email || settings.contact_email}
                     </a>
                   </div>
@@ -144,12 +124,12 @@ export default function ContactUs() {
                     <MessageSquare className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[9px] text-gray-400 dark:text-[#9B8EA9] font-bold  tracking-wider block">WhatsApp Business</span>
+                    <span className="text-[13px] text-[#604677] dark:text-[#DCC6EE] font-bold block">WhatsApp Business</span>
                     <a
                       href={`https://wa.me/${String(settings.whatsapp_number || '+234 800 000 0000').replace(/[^0-9]/g, '')}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs text-[#5D3E85] dark:text-[#EC268F] font-bold hover:underline block mt-0.5"
+                      className="text-sm text-[#5D3E85] dark:text-[#EC268F] font-bold hover:underline block mt-0.5"
                     >
                       {settings.whatsapp_number || '+234 800 000 0000'}
                     </a>
@@ -161,8 +141,8 @@ export default function ContactUs() {
                     <Clock className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[9px] text-gray-400 dark:text-[#9B8EA9] font-bold  tracking-wider block">Opening Hours</span>
-                    <span className="text-xs text-gray-700 dark:text-[#C9BED4] font-semibold block mt-0.5">{settings.opening_hours || 'Monday–Saturday: 9:00 AM - 6:00 PM'}</span>
+                    <span className="text-[13px] text-[#604677] dark:text-[#DCC6EE] font-bold block">Opening Hours</span>
+                    <span className="text-sm text-gray-700 dark:text-[#C9BED4] font-semibold block mt-0.5">{settings.opening_hours || 'Monday–Saturday: 9:00 AM - 6:00 PM'}</span>
                     {(settings.opening_hours_note !== undefined && settings.opening_hours_note !== '') ? (
                       <span className="text-[10px] text-rose-500 dark:text-rose-400 font-bold block mt-1  tracking-wider">{settings.opening_hours_note}</span>
                     ) : (
@@ -174,7 +154,7 @@ export default function ContactUs() {
 
               {socialLinks.length > 0 && (
                 <div className="border-t border-gray-100 dark:border-white/10 pt-5">
-                  <span className="text-[9px] text-gray-400 dark:text-[#9B8EA9] font-bold  tracking-wider block mb-3">Connect With Us</span>
+                  <span className="text-[13px] text-[#604677] dark:text-[#DCC6EE] font-bold block mb-3">Connect With Us</span>
                   <div className="flex flex-wrap gap-2.5">
                     {socialLinks.map(({ label, url, network }) => (
                       <a key={label} href={url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="w-10 h-10 rounded-full bg-[#5D3E85]/10 dark:bg-white/5 hover:bg-[#5D3E85] text-[#5D3E85] dark:text-[#EC268F] hover:text-white border border-[#5D3E85]/15 dark:border-white/10 flex items-center justify-center transition-all hover:-translate-y-0.5 btn-spring">
@@ -188,9 +168,9 @@ export default function ContactUs() {
           </div>
 
           {/* Form Column */}
-          <div className="md:col-span-7 text-left">
-            <div className="bg-white dark:bg-[#1E1528] border border-[#EADBEE] dark:border-white/10 rounded-3xl p-6 md:p-8 shadow-xs flex flex-col gap-6 text-[#221B2B] dark:text-[#F3EFF6]">
-              <h3 className="font-extrabold text-[#221B2B] dark:text-[#F3EFF6] text-xl border-b border-gray-100 dark:border-white/10 pb-4">Send Us a Message</h3>
+          <div className="lg:col-span-7 text-left">
+            <div className="contact-panel">
+              <h2>Send Us A Message</h2>
 
               {showSuccess ? (
                 <div className="bg-green-50/50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 rounded-3xl p-6 text-center flex flex-col items-center gap-3 py-12">
@@ -207,56 +187,67 @@ export default function ContactUs() {
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+                <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] text-gray-500 dark:text-[#9B8EA9] font-bold  tracking-wider">Your Name *</label>
-                      <input
-                        {...v.bind('name')}
-                        type="text"
-                        value={name}
-                        onChange={e => setName(e.target.value)}
-                        placeholder="e.g. Sandra Okoro"
-                        className={`px-4 py-3 rounded-full border border-gray-200 dark:border-white/15 focus:outline-none focus:border-[#5D3E85] text-xs bg-white dark:bg-white/5 text-[#221B2B] dark:text-[#F3EFF6] font-semibold transition-colors ${v.stateClass('name')}`}
-                      />
+                      <label htmlFor={v.idFor('name')}>Your Name <span aria-hidden="true">*</span></label>
+                      <div className="contact-control">
+                        <UserRound size={18} aria-hidden="true" />
+                        <input
+                          {...v.bind('name')}
+                          required
+                          type="text"
+                          autoComplete="name"
+                          value={name}
+                          onChange={e => setName(e.target.value)}
+                          placeholder="Full name"
+                        />
+                      </div>
                       <FieldMessage {...v.message('name')} />
                     </div>
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] text-gray-500 dark:text-[#9B8EA9] font-bold  tracking-wider">Email Address *</label>
-                      <input
-                        {...v.bind('email')}
-                        type="email"
-                        value={email}
-                        onChange={e => setEmail(e.target.value)}
-                        placeholder="e.g. sandra@example.com"
-                        className={`px-4 py-3 rounded-full border border-gray-200 dark:border-white/15 focus:outline-none focus:border-[#5D3E85] text-xs bg-white dark:bg-white/5 text-[#221B2B] dark:text-[#F3EFF6] font-semibold transition-colors ${v.stateClass('email')}`}
-                      />
+                      <label htmlFor={v.idFor('email')}>Email Address <span aria-hidden="true">*</span></label>
+                      <div className="contact-control">
+                        <Mail size={18} aria-hidden="true" />
+                        <input
+                          {...v.bind('email')}
+                          required
+                          type="email"
+                          autoComplete="email"
+                          value={email}
+                          onChange={e => setEmail(e.target.value)}
+                          placeholder="you@example.com"
+                        />
+                      </div>
                       <FieldMessage {...v.message('email')} />
                     </div>
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] text-gray-500 dark:text-[#9B8EA9] font-bold  tracking-wider">Subject *</label>
-                    <input
-                      {...v.bind('subject')}
-                      type="text"
-                      value={subject}
-                      onChange={e => setSubject(e.target.value)}
-                      placeholder="e.g. Delivery Status / Custom Order Inquiry"
-                      className={`px-4 py-3 rounded-full border border-gray-200 dark:border-white/15 focus:outline-none focus:border-[#5D3E85] text-xs bg-white dark:bg-white/5 text-[#221B2B] dark:text-[#F3EFF6] font-semibold transition-colors ${v.stateClass('subject')}`}
-                    />
+                    <label htmlFor={v.idFor('subject')}>Subject <span aria-hidden="true">*</span></label>
+                    <div className="contact-control">
+                      <Tag size={18} aria-hidden="true" />
+                      <input
+                        {...v.bind('subject')}
+                        required
+                        type="text"
+                        value={subject}
+                        onChange={e => setSubject(e.target.value)}
+                        placeholder="What can we help with?"
+                      />
+                    </div>
                     <FieldMessage {...v.message('subject')} />
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] text-gray-500 dark:text-[#9B8EA9] font-bold  tracking-wider">Message / Detail *</label>
+                    <label htmlFor={v.idFor('message')}>Message <span aria-hidden="true">*</span></label>
                     <textarea
                       {...v.bind('message')}
-                      rows="5"
+                      required
+                      rows={5}
                       value={message}
                       onChange={e => setMessage(e.target.value)}
-                      placeholder="Write your message details here..."
-                      className={`px-4 py-3 rounded-2xl border border-gray-200 dark:border-white/15 focus:outline-none focus:border-[#5D3E85] text-xs bg-white dark:bg-white/5 text-[#221B2B] dark:text-[#F3EFF6] leading-relaxed resize-none font-medium transition-colors ${v.stateClass('message')}`}
+                      placeholder="Write your message here…"
                     />
                     <FieldMessage {...v.message('message', message ? (message.trim().length < 10 ? `${10 - message.trim().length} more character${10 - message.trim().length === 1 ? '' : 's'} needed` : `${message.length} characters`) : 'At least 10 characters.')} />
                   </div>
@@ -271,7 +262,7 @@ export default function ContactUs() {
                   <button
                     type="submit"
                     disabled={contactMutation.isPending || !captchaVerified}
-                    className="px-8 py-4 bg-[#5D3E85] hover:bg-[#EC268F] text-white text-xs font-extrabold tracking-widest rounded-full shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-2 btn-spring"
+                    className="flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed btn-spring"
                   >
                     {contactMutation.isPending ? 'Submitting...' : 'Send Message'}
                     <Send className="w-3.5 h-3.5" />
@@ -282,7 +273,7 @@ export default function ContactUs() {
           </div>
         </section>
 
-        <section className="max-w-5xl mx-auto w-full px-0 sm:px-6 pb-12">
+        <section className="pb-12">
           <FaqSection
             title="Questions Before You Reach Out?"
             eyebrow="Quick Answers"

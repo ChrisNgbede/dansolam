@@ -143,6 +143,8 @@ class AdminController extends Controller
             'bottom_text' => 'nullable|string|max:180',
             'show_highlights' => 'nullable|boolean',
             'layout_mode' => 'nullable|string|in:default,full',
+            'text_position' => 'sometimes|string|in:left,center,right',
+            'text_tone' => 'sometimes|string|in:light,dark',
             'is_active' => 'required|boolean',
             'sort_order' => 'required|integer|min:0|max:10000',
         ]);
@@ -844,9 +846,12 @@ class AdminController extends Controller
         if ($product->has_variants && is_array($request->variants)) {
             $this->syncProductVariants($product, $request->variants);
         } elseif (!$product->has_variants) {
-            // Simple product: its single variant mirrors the product's stock.
+            // Simple product: its single variant mirrors the product's stock and
+            // carries no price, so the storefront shows the product's own price.
             $variant = ProductVariant::where('product_id', $product->id)->first();
             if ($variant) {
+                $variant->price = null;
+                $variant->sale_price = null;
                 $variant->stock_quantity = $product->stock_quantity;
                 $variant->save();
             }

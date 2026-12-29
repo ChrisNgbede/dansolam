@@ -1,3 +1,4 @@
+import { titleCase } from '../../utils/titleCase';
 import React from 'react';
 import { useCardQuickView } from './QuickViewProvider';
 import { Link } from 'react-router-dom';
@@ -60,12 +61,12 @@ export default function NotFoundCrossSellSection() {
   );
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-white via-[#F3EBF7] to-[#EFE5F5] dark:from-[#1E1528] dark:via-[#261738] dark:to-[#2B183E] pt-16 pb-20 px-4 sm:px-6 md:px-12 text-left">
+    <section className="relative overflow-hidden bg-gradient-to-b from-white via-[#F3EBF7] to-[#EFE5F5] dark:from-[#1E1528] dark:via-[#261738] dark:to-[#2B183E] pt-16 pb-20 text-left">
       {/* Background Soft Ambient Light Blooms */}
       <div className="absolute top-1/3 -left-32 w-80 h-80 bg-[#5D3E85]/20 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 -right-32 w-96 h-96 bg-[#EC268F]/15 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto flex flex-col gap-14 relative z-10">
+      <div className="store-content flex flex-col gap-14 relative z-10">
 
         {/* 1. WARM "NOT FOUND WHAT YOU'RE LOOKING FOR" HERO CTA BANNER */}
         <div className="relative rounded-[32px] sm:rounded-[40px] overflow-hidden bg-gradient-to-r from-[#5D3E85] via-[#4A2B68] to-[#3E2460] border border-[#EADBEE]/30 dark:border-white/15 p-8 sm:p-12 md:p-14 shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-8">
@@ -79,8 +80,8 @@ export default function NotFoundCrossSellSection() {
               </span>
             </div>
 
-            <h3 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">
-              Haven't found what you're looking for?
+            <h3 className="display-title text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">
+              Haven't Found What You're Looking for?
             </h3>
 
             <p className="text-xs sm:text-sm text-[#C9BED4] font-medium leading-relaxed max-w-xl">
@@ -118,7 +119,7 @@ export default function NotFoundCrossSellSection() {
               <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white dark:bg-[#1E1528] text-[#5D3E85] dark:text-[#EC268F] text-[10px] sm:text-[11px] font-extrabold tracking-widest  border border-[#EADBEE] dark:border-white/10 shadow-xs self-start">
                 Recommended For You
               </span>
-              <h4 className="text-2xl sm:text-3xl font-extrabold text-[#221B2B] dark:text-[#F3EFF6] tracking-tight">
+              <h4 className="display-title text-2xl sm:text-3xl font-extrabold text-[#221B2B] dark:text-[#F3EFF6] tracking-tight">
                 Popular Products
               </h4>
             </div>
@@ -187,7 +188,7 @@ export default function NotFoundCrossSellSection() {
                         to={product.slug ? `/products/${product.slug}` : '/shop'}
                         className="text-xs sm:text-sm font-bold text-[#221B2B] dark:text-[#F3EFF6] group-hover:text-[#EC268F] transition-colors line-clamp-1 leading-snug"
                       >
-                        {product.name}
+                        {titleCase(product.name)}
                       </Link>
 
                       {/* Maximum 2-liner short description below product name */}

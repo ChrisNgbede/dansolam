@@ -28,6 +28,8 @@ class Banner extends Model
         'show_highlights',
         'type',
         'layout_mode',
+        'text_position',
+        'text_tone',
         'is_active',
         'sort_order',
     ];

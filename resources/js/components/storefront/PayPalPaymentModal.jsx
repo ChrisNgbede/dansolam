@@ -1,3 +1,4 @@
+import { titleCase } from '../../utils/titleCase';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, CreditCard, Loader2, Lock, RotateCcw, ShieldCheck, X } from 'lucide-react';
@@ -138,7 +139,7 @@ export default function PayPalPaymentModal({ open, onClose, orderNumber, method,
           <div className="text-left">
             <h2 className="flex items-center gap-2 font-extrabold text-base text-[#221B2B] dark:text-[#F3EFF6]">
               {method === 'card' ? <CreditCard className="w-4.5 h-4.5 text-[#5D3E85] dark:text-[#EC268F]" /> : <PayPalLogo className="h-4 w-auto" />}
-              {title}
+              {titleCase(title)}
             </h2>
             <p className="mt-1 text-xs text-gray-500 dark:text-[#9B8EA9]">Order #{orderNumber} · <strong className="text-[#5D3E85] dark:text-[#EC268F]">{amountLabel}</strong></p>
           </div>

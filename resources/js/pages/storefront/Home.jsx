@@ -1,14 +1,16 @@
+import { titleCase } from '../../utils/titleCase';
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
-  ArrowRight, Star, Heart, Eye, Check, Truck, MessageCircle, ChevronLeft, ChevronRight, Leaf
+  ShoppingBag, ArrowRight, Star, Heart, Eye, Check, Truck, MessageCircle, ChevronLeft, ChevronRight, Leaf
 } from 'lucide-react';
 import { useCartStore } from '../../store/cartStore';
 import { useWishlistStore } from '../../store/wishlistStore';
 import { getCurrencySymbol } from '../../utils/currency';
 import QuickViewModal from '../../components/storefront/QuickViewModal';
 import SEO from '../../components/seo/SEO';
+import FaqSection from '../../components/storefront/FaqSection';
 import FlashSaleSpotlightSection from '../../components/storefront/FlashSaleSpotlightSection';
 import HeroSliderSection from '../../components/storefront/HeroSliderSection';
 import FacelessAvatar from '../../components/ui/FacelessAvatar';
@@ -47,7 +49,6 @@ export function ProductCard({ product, onQuickView }) {
     e.preventDefault();
     e.stopPropagation();
 
-    // Trigger floating ball to cart header
     if (e.currentTarget) {
       const rect = e.currentTarget.getBoundingClientRect();
       window.dispatchEvent(new CustomEvent('animate-to-cart', {
@@ -67,7 +68,7 @@ export function ProductCard({ product, onQuickView }) {
   return (
     <div
       {...cardQuickView}
-      className="bg-white dark:bg-[#1F1729] rounded-[24px] border border-[#EADBEE] dark:border-white/8 shadow-xs hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC268F] focus-visible:ring-offset-2"
+      className="catalog-card bg-white dark:bg-[#1F1729] rounded-[24px] border border-[#EADBEE] dark:border-white/8 shadow-xs hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC268F] focus-visible:ring-offset-2"
     >
       {/* Product Image Section */}
       <div className="relative aspect-square overflow-hidden bg-gray-100 dark:bg-[#100A16] group/img w-full">
@@ -148,15 +149,15 @@ export function ProductCard({ product, onQuickView }) {
       </div>
 
       {/* Product Details Header & Meta */}
-      <div className="p-5 flex flex-col gap-3 flex-1 justify-between">
+      <div className="p-3 sm:p-5 flex flex-col gap-3 flex-1 justify-between min-w-0">
         <div className="flex flex-col gap-1.5">
           <span className="text-[10px] font-bold tracking-[0.18em]  text-[#5C5566] dark:text-[#9C90A9] truncate">
             {product?.category?.name || product?.category || product?.cat || 'Dansolam'}
           </span>
 
           <Link to={`/product/${product?.slug || product?.id}`} className="block">
-            <h4 className="text-base font-bold text-[#221B2B] dark:text-[#F3EFF6] tracking-[-0.01em] group-hover:text-[#C9166F] dark:group-hover:text-[#EC268F] transition-colors leading-[1.35] line-clamp-1">
-              {product?.name || 'Beauty Product'}
+            <h4 className="text-base font-bold text-[#221B2B] dark:text-[#F3EFF6] tracking-[-0.01em] group-hover:text-[#C9166F] dark:group-hover:text-[#EC268F] transition-colors leading-[1.35] line-clamp-2">
+              {titleCase(product?.name || 'Beauty Product')}
             </h4>
           </Link>
 
@@ -170,8 +171,8 @@ export function ProductCard({ product, onQuickView }) {
 
         {/* Pricing & Add Trigger */}
         <div className="flex items-center justify-between pt-2 border-t border-[#EADBEE]/60 dark:border-white/8 mt-auto">
-          <div className="flex items-baseline gap-2">
-            <span className="text-[17px] font-extrabold text-[#221B2B] dark:text-[#F3EFF6]">
+          <div className="flex flex-wrap min-w-0 items-baseline gap-x-2">
+            <span className="text-sm sm:text-[17px] font-extrabold text-[#221B2B] dark:text-[#F3EFF6]">
               {currencySymbol}{numPrice.toLocaleString(undefined, { minimumFractionDigits: 0 })}
             </span>
             {(originalPrice || product?.was) && (
@@ -184,13 +185,14 @@ export function ProductCard({ product, onQuickView }) {
           <button
             type="button"
             onClick={handleQuickAdd}
-            className={`w-9.5 h-9.5 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-md ${isAdded
+            className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-md ${isAdded
               ? 'bg-emerald-600 text-white'
               : 'bg-[#C9166F] hover:bg-[#EC268F] text-white hover:scale-105 active:scale-95'
               }`}
             title="Add to bag"
+            aria-label={`Add ${product.name} to bag`}
           >
-            {isAdded ? <Check className="w-4 h-4" /> : <span className="text-lg leading-none font-light mb-0.5">+</span>}
+            {isAdded ? <Check className="w-4 h-4" /> : <ShoppingBag className="w-4 h-4" />}
           </button>
         </div>
       </div>
@@ -199,8 +201,8 @@ export function ProductCard({ product, onQuickView }) {
 }
 
 const SECTION_CLASS = 'px-4 sm:px-8 lg:px-12 py-16 sm:py-20 max-w-7xl mx-auto w-full text-left';
-const EYEBROW_CLASS = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white dark:bg-[#1E1528] text-[#5D3E85] dark:text-[#E5C158] text-[10px] sm:text-[11px] font-extrabold tracking-widest border border-[#EADBEE] dark:border-white/10 shadow-xs self-start';
-const H2_CLASS = 'text-3xl sm:text-[42px] font-extrabold text-[#221B2B] dark:text-[#F3EFF6] tracking-[-0.035em] leading-[1.1]';
+const EYEBROW_CLASS = 'collection-label inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white dark:bg-[#1E1528] text-[#5D3E85] dark:text-[#E5C158] text-[10px] sm:text-[11px] font-extrabold tracking-widest border border-[#EADBEE] dark:border-white/10 shadow-xs self-start';
+const H2_CLASS = 'collection-title text-3xl sm:text-[42px] font-extrabold text-[#221B2B] dark:text-[#F3EFF6] tracking-[-0.035em] leading-[1.1]';
 const OUTLINE_BTN_CLASS = 'inline-flex items-center gap-2 px-6 py-3 rounded-full border border-black/15 dark:border-white/20 text-[#221B2B] dark:text-[#F3EFF6] hover:bg-black/5 dark:hover:bg-white/10 font-semibold text-sm transition-all w-fit btn-spring';
 const PRODUCT_PLACEHOLDER = '/images/placeholder-product.svg';
 
@@ -211,7 +213,7 @@ function SectionHeader({ eyebrow, title, subtitle, children }) {
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-9">
       <div className="flex flex-col gap-2.5">
         {eyebrow && <span className={EYEBROW_CLASS}>{eyebrow}</span>}
-        <h2 className={H2_CLASS}>{title}</h2>
+        <h2 className={H2_CLASS}>{titleCase(title)}</h2>
         {subtitle && <p className="text-sm text-[#5C5566] dark:text-[#C9BED4] leading-relaxed max-w-xl">{subtitle}</p>}
       </div>
       {children && <div className="flex items-center gap-3">{children}</div>}
@@ -243,7 +245,6 @@ export default function Home() {
   const [quickViewProduct, setQuickViewProduct] = useState(null);
   const [activeTipIndex, setActiveTipIndex] = useState(0);
   const [isTipsHovered, setIsTipsHovered] = useState(false);
-  const [openFaq, setOpenFaq] = useState(0);
 
   const { data: productsRes } = useQuery({
     queryKey: ['products-home'],
@@ -263,11 +264,6 @@ export default function Home() {
   const { data: blogRes } = useQuery({
     queryKey: ['blog-articles-home'],
     queryFn: () => fetch('/api/blog?limit=10').then(res => res.json())
-  });
-
-  const { data: faqsRes } = useQuery({
-    queryKey: ['faqs-home'],
-    queryFn: () => fetch('/api/faqs?limit=5').then(res => res.json())
   });
 
   const { data: featuredProductsRes, isLoading: featuredLoading } = useQuery({
@@ -291,7 +287,6 @@ export default function Home() {
   const rawFeatured = featuredProductsRes?.data?.data || [];
   const flashSaleProducts = flashSaleRes?.data?.data || [];
   const apiReviews = reviewsRes?.data?.data || [];
-  const faqs = faqsRes?.data || [];
 
   const featuredList = (rawFeatured.length > 0 ? rawFeatured : apiProducts).slice(0, 20);
 
@@ -427,7 +422,6 @@ export default function Home() {
   let bandIndex = 0;
   const band = () => `home-band${bandIndex++ % 2 ? ' home-band--tint' : ''}`;
 
-  const displayFaqs = faqs.map(f => ({ q: f.question, a: f.answer })).filter(f => f.q);
   const whatsappNumber = (settings.whatsapp_number || '').replace(/[^0-9]/g, '');
 
   return (
@@ -561,7 +555,7 @@ export default function Home() {
                 )}
               </div>
 
-              <h2 className={H2_CLASS}>Care tips for healthy, glowing skin</h2>
+              <h2 className={H2_CLASS}>Care Tips for Healthy, Glowing Skin</h2>
 
               <div className="flex flex-col gap-2.5">
                 {visibleTips.map((tip, idx) => {
@@ -584,7 +578,7 @@ export default function Home() {
                           {String(globalIndex + 1).padStart(2, '0')}
                         </span>
                         <div className="flex flex-col gap-0.5 min-w-0">
-                          <span className="text-[14px] sm:text-[15px] font-bold leading-snug truncate">{tip.title}</span>
+                          <span className="text-[14px] sm:text-[15px] font-bold leading-snug truncate">{titleCase(tip.title)}</span>
                           {(tip.categoryName || tip.read_time) && (
                             <div className="flex items-center gap-2">
                               {tip.categoryName && (
@@ -663,7 +657,7 @@ export default function Home() {
                   <span className="text-[10px] font-bold text-gray-500 dark:text-[#9C90A9]">{activeTip.read_time}</span>
                 )}
                 <h3 className="font-extrabold text-base sm:text-lg text-[#221B2B] dark:text-[#F3EFF6] leading-snug line-clamp-2">
-                  {activeTip.title}
+                  {titleCase(activeTip.title)}
                 </h3>
                 {activeTip.excerpt && (
                   <p className="text-xs text-gray-600 dark:text-[#C9BED4] line-clamp-2 leading-relaxed">{activeTip.excerpt}</p>
@@ -824,7 +818,7 @@ export default function Home() {
 
                   {/* Text on solid plum for reliable contrast */}
                   <div className="flex flex-col gap-2 p-5 sm:p-6 flex-1">
-                    <h3 className="font-serif font-bold text-xl leading-tight text-white">{c.name}</h3>
+                    <h3 className="font-serif font-bold text-xl leading-tight text-white">{titleCase(c.name)}</h3>
                     {c.blurb && <p className="text-[14px] leading-relaxed text-white/85">{c.blurb}</p>}
                     <span className="mt-auto pt-2 inline-flex items-center gap-1.5 text-[14px] font-bold text-[#F9B8DA] group-hover:text-white transition-colors">
                       Shop {c.count} {c.count === 1 ? 'product' : 'products'}
@@ -865,7 +859,7 @@ export default function Home() {
                     </span>
                   )}
                   <h3 className="text-base font-bold text-[#221B2B] dark:text-[#F3EFF6] group-hover:text-[#C9166F] dark:group-hover:text-[#EC268F] transition-colors leading-snug">
-                    {a.title}
+                    {titleCase(a.title)}
                   </h3>
                   {a.excerpt && (
                     <p className="text-xs sm:text-[13px] text-[#5C5566] dark:text-[#C9BED4] leading-relaxed line-clamp-3">{a.excerpt}</p>
@@ -936,57 +930,24 @@ export default function Home() {
         </section>
       )}
 
-      {/* FAQ */}
-      {displayFaqs.length > 0 && (
-        <section className={`${SECTION_CLASS} ${band()}`}>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-            <div className="lg:col-span-5 flex flex-col gap-4">
-              <span className={EYEBROW_CLASS}>Before you order</span>
-              <h2 className={H2_CLASS}>Common questions</h2>
-              {whatsappNumber && (
-                <>
-                  <p className="text-sm text-[#5C5566] dark:text-[#C9BED4] leading-relaxed">
-                    Anything not covered here? Send us a message on WhatsApp.
-                  </p>
-                  <a
-                    href={`https://wa.me/${whatsappNumber}?text=Hello%20Dansolam,%20I%20have%20a%20question%20before%20placing%20an%20order.`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md transition-all w-fit mt-2 btn-spring"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>Chat with us</span>
-                  </a>
-                </>
-              )}
+      <div className={`${SECTION_CLASS} ${band()} empty:hidden`}>
+        <FaqSection title="Common questions" eyebrow="Before you order" limit={8}>
+          {whatsappNumber && (
+            <div className="mt-7 text-center">
+              <p className="text-sm text-[#5C5566] dark:text-[#C9BED4]">Still have questions?</p>
+              <a
+                href={`https://wa.me/${whatsappNumber}?text=Hello%20Dansolam,%20I%20have%20a%20question%20before%20placing%20an%20order.`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md transition-all w-fit mt-2 btn-spring"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Chat with us</span>
+              </a>
             </div>
-
-            <div className="lg:col-span-7 flex flex-col gap-3">
-              {displayFaqs.map((f, idx) => (
-                <div
-                  key={idx}
-                  className="bg-white dark:bg-[#1F1729] border border-[#EADBEE] dark:border-white/8 rounded-2xl p-6 flex flex-col gap-2.5 transition-all shadow-2xs"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                    aria-expanded={openFaq === idx}
-                    className="flex items-center justify-between gap-4 text-left cursor-pointer w-full"
-                  >
-                    <span className="text-[15px] font-bold text-[#221B2B] dark:text-[#F3EFF6]">{f.q}</span>
-                    <span className="text-[#5D3E85] dark:text-[#E5C158] font-bold text-lg">{openFaq === idx ? '−' : '+'}</span>
-                  </button>
-                  {openFaq === idx && (
-                    <p className="text-sm leading-relaxed text-[#5C5566] dark:text-[#C9BED4] pt-2 border-t border-[#EADBEE] dark:border-white/10 animate-fade-in font-medium">
-                      {f.a}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+          )}
+        </FaqSection>
+      </div>
 
       {/* TRUST BADGES */}
       <section className={`${SECTION_CLASS} ${band()}`}>

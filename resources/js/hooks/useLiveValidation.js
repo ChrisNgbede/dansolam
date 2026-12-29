@@ -74,6 +74,7 @@ export function useLiveValidation(values, rules, { fieldMap = {} } = {}) {
     id: idFor(name),
     name,
     'data-field': name,
+    'data-valid': isValid(name) || undefined,
     'aria-invalid': error(name) ? true : undefined,
     'aria-describedby': `${idFor(name)}-message`,
     onBlur: () => setTouched((t) => (t[name] ? t : { ...t, [name]: true })),

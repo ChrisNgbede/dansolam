@@ -1,3 +1,4 @@
+import { titleCase } from '../../utils/titleCase';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Truck, Globe2, MapPinned, Store } from 'lucide-react';
@@ -82,7 +83,7 @@ function Group({ title, note, Icon, methods, money }) {
           <Icon className="w-5 h-5" aria-hidden="true" />
         </span>
         <div>
-          <h2 className="font-extrabold text-lg text-[#221B2B] dark:text-[#F3EFF6]">{title}</h2>
+          <h2 className="font-extrabold text-lg text-[#221B2B] dark:text-[#F3EFF6]">{titleCase(title)}</h2>
           <p className="text-xs text-gray-500 dark:text-[#9B8EA9] mt-0.5">{note}</p>
         </div>
       </div>

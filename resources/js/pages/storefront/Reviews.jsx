@@ -1,14 +1,20 @@
+import { titleCase } from '../../utils/titleCase';
+import PageBanner from '../../components/storefront/PageBanner';
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Star, Plus, Loader2, CheckCircle, AlertCircle, X, ArrowLeft } from 'lucide-react';
+import { Star, Plus, Loader2, CheckCircle, AlertCircle, X, ChevronDown } from 'lucide-react';
 import SEO from '../../components/seo/SEO';
 import FacelessAvatar from '../../components/ui/FacelessAvatar';
 import ReviewReplies from '../../components/storefront/ReviewReplies';
 import { useLiveValidation } from '../../hooks/useLiveValidation';
 import { FieldMessage, PasswordStrength } from '../../components/ui/FieldMessage';
 import * as rules from '../../utils/validators';
+
+const RATING_WORDS = { 1: 'Poor', 2: 'Fair', 3: 'Good', 4: 'Very good', 5: 'Excellent' };
+const REVIEW_LABEL = 'text-[13px] font-semibold text-[#221B2B] dark:text-[#F3EFF6]';
+const REVIEW_FIELD = 'w-full px-4';
 
 export default function Reviews() {
   const queryClient = useQueryClient();
@@ -187,22 +193,15 @@ export default function Reviews() {
         description="Real feedback from Dansolam customers on our organic creams, oils, scrubs and soaps."
       />
 
-      <div className="max-w-[1400px] mx-auto px-3 sm:px-5 lg:px-6 pt-20 sm:pt-22 md:pt-24 pb-12 flex flex-col gap-6">
+      <div className="banner-layout mx-auto pt-20 sm:pt-22 md:pt-24 pb-12 flex flex-col gap-6">
         
         {/* ─── HERO SUBHEADER BANNER (Standard Width across all pages) ─── */}
-        <div className="h-[200px] sm:h-[240px] md:h-[270px] rounded-[28px] sm:rounded-[36px] overflow-hidden bg-gradient-to-br from-[#5D3E85] via-[#4A2B68] to-[#2A1740] relative shadow-md w-full">
-          <div aria-hidden="true" className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#EC268F]/25 blur-3xl animate-pulse-glow" />
-
-          {/* Header Action Buttons Inside Banner */}
-          <div className="absolute top-4 sm:top-5 left-4 sm:left-6 right-4 sm:right-6 flex justify-between items-center z-20">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/20 text-[11px] font-bold text-white shadow-sm transition-all duration-300 btn-spring"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Home</span>
-            </Link>
-
+        <PageBanner
+          variant="reviews"
+          eyebrow="Client Love"
+          title="Customer Reviews & Testimonials"
+          description="What our customers say about our organic creams, oils, scrubs and soaps."
+          action={(
             <button
               type="button"
               onClick={() => {
@@ -215,20 +214,8 @@ export default function Reviews() {
               <Plus className="w-3.5 h-3.5" />
               <span>Write a Review</span>
             </button>
-          </div>
-
-          <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-7 md:p-9 text-left z-10">
-            <span className="text-[9px] sm:text-[10px] font-extrabold text-[#5D3E85] bg-white px-3.5 py-1 rounded-full  tracking-widest self-start mb-2 border border-white/40 shadow-sm">
-              Client Love
-            </span>
-            <h1 className="font-extrabold text-xl sm:text-2xl md:text-3xl lg:text-4xl text-white leading-tight">
-              Customer Reviews & Testimonials
-            </h1>
-            <p className="text-[11px] sm:text-xs md:text-sm text-gray-200 mt-1 max-w-2xl font-sans leading-snug line-clamp-2">
-              What our customers say about our organic creams, oils, scrubs and soaps.
-            </p>
-          </div>
-        </div>
+          )}
+        />
 
         {/* ─── SECTION 1: DYNAMIC STATS & RATING BREAKDOWN CARD ─── */}
         <div className="bg-white dark:bg-[#1E1528] rounded-[28px] sm:rounded-[32px] border border-[#EADBEE] dark:border-white/10 p-6 sm:p-10 shadow-sm">
@@ -238,7 +225,7 @@ export default function Reviews() {
               Reviews & Ratings
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-gray-900 dark:text-white font-normal tracking-tight">
-              {totalCount.toLocaleString()} customer reviews
+              {totalCount.toLocaleString()} Customer Reviews
             </h2>
           </div>
 
@@ -412,7 +399,7 @@ export default function Reviews() {
                       </div>
 
                       <h3 className="font-bold text-sm text-gray-900 dark:text-white leading-snug">
-                        {title}
+                        {titleCase(title)}
                       </h3>
 
                       <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed font-normal">
@@ -494,156 +481,152 @@ export default function Reviews() {
 
       </div>
 
-      {/* ─── WRITE A REVIEW MODAL DIALOG ─── */}
-      {/* ─── WRITE A REVIEW MODAL DIALOG (HOISTED ON TOP OF ALL LAYERS VIA PORTAL) ─── */}
+      {/* ─── WRITE A REVIEW DIALOG (portal, so it sits above every layer) ─── */}
       {showForm && createPortal(
         <div
-          className="fixed inset-0 bg-black/75 backdrop-blur-md z-[99999] flex items-center justify-center p-4 sm:p-6 overflow-y-auto overscroll-contain animate-fade-in"
+          className="fixed inset-0 z-[99999] flex items-end sm:items-center justify-center sm:p-6 bg-[#17101F]/60 backdrop-blur-sm animate-fade-in"
           role="dialog"
           aria-modal="true"
-          aria-label="Write a Product Review"
+          aria-labelledby="review-dialog-title"
         >
-          {/* Backdrop Click */}
-          <div
-            className="fixed inset-0"
-            onClick={() => setShowForm(false)}
-          />
+          <div className="absolute inset-0" onClick={() => setShowForm(false)} />
 
-          <div
-            onClick={e => e.stopPropagation()}
-            className="relative z-10 bg-white dark:bg-[#1E1528] text-[#221B2B] dark:text-[#F3EFF6] rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-[0_25px_70px_rgba(0,0,0,0.5)] flex flex-col gap-4 border border-[#EADBEE] dark:border-white/10 animate-scale-up max-h-[90vh] overflow-y-auto text-left"
-          >
-            <div className="flex justify-between items-center border-b border-gray-100 dark:border-white/10 pb-3">
-              <h3 className="font-extrabold text-[#221B2B] dark:text-[#F3EFF6] text-base">Write a Product Review</h3>
+          <div className="relative w-full sm:max-w-[560px] max-h-[92dvh] flex flex-col overflow-hidden rounded-t-[28px] sm:rounded-[28px] bg-white dark:bg-[#1E1528] text-[#221B2B] dark:text-[#F3EFF6] text-left shadow-[0_30px_80px_-20px_rgba(23,16,31,0.55)] animate-scale-up">
+            <div className="shrink-0 flex items-start justify-between gap-4 px-5 sm:px-8 pt-6 pb-4">
+              <div>
+                <h3 id="review-dialog-title" className="font-serif text-2xl sm:text-[28px] leading-tight">Write A Review</h3>
+                <p className="mt-1 text-sm text-[#6B6274] dark:text-[#C9BED4]">Tell other customers how it worked for you.</p>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="w-8 h-8 rounded-full bg-gray-100 dark:bg-white/10 text-gray-500 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white flex items-center justify-center transition-all cursor-pointer hover:rotate-90"
-                aria-label="Close modal"
+                className="w-10 h-10 shrink-0 rounded-full bg-[#F1EDF2] dark:bg-white/10 text-[#6B6274] dark:text-[#C9BED4] hover:text-[#221B2B] dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Close"
               >
-                <X className="w-4 h-4" />
+                <X className="w-[18px] h-[18px]" />
               </button>
             </div>
 
-            <form onSubmit={handleFormSubmit} noValidate className="flex flex-col gap-4">
-              
-              {/* Product selection */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] text-gray-500 dark:text-[#9B8EA9] font-bold ">Product or Service</label>
-                <select
-                  value={selectedProductId}
-                  onChange={e => setSelectedProductId(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-full border border-gray-200 dark:border-white/15 focus:outline-none focus:border-[#5D3E85] text-xs bg-white dark:bg-[#231B30] text-[#221B2B] dark:text-[#F3EFF6] cursor-pointer"
-                >
-                  <option value="">-- General Skin Sanctuary Experience --</option>
-                  {products.map(p => (
-                    <option key={p.id} value={p.id}>{p.name}</option>
-                  ))}
-                </select>
+            {successMsg ? (
+              <div role="status" className="flex flex-col items-center gap-4 px-8 pt-8 pb-14 text-center">
+                <span className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-400/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <CheckCircle className="w-8 h-8" />
+                </span>
+                <p className="text-lg font-bold">Thank you for your review</p>
+                <p className="max-w-xs text-sm leading-relaxed text-[#6B6274] dark:text-[#C9BED4]">{successMsg}</p>
               </div>
+            ) : (
+              <form onSubmit={handleFormSubmit} noValidate className="flex flex-col min-h-0">
+                <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-8 pt-1 pb-6 flex flex-col gap-5">
 
-              {/* Name */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] text-gray-500 dark:text-[#9B8EA9] font-bold ">Your Name *</label>
-                <input
-                  {...v.bind('customerName')}
-                  type="text"
-                  value={customerName}
-                  onChange={e => setCustomerName(e.target.value)}
-                  placeholder="e.g. Blessing O."
-                  className={`px-3.5 py-2.5 border border-gray-200 dark:border-white/15 rounded-full focus:outline-none focus:border-[#5D3E85] text-xs bg-white dark:bg-white/5 text-[#221B2B] dark:text-[#F3EFF6] transition-colors ${v.stateClass('customerName')}`}
-                />
-                <FieldMessage {...v.message('customerName')} />
-              </div>
+                  {/* Rating */}
+                  <fieldset className="rounded-[20px] bg-[#F8F4FA] dark:bg-white/5 px-4 py-4 flex flex-col items-center gap-1">
+                    <legend className="sr-only">Your rating</legend>
+                    <div className="flex items-center" onMouseLeave={() => setHoverRating(null)}>
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <label key={star} onMouseEnter={() => setHoverRating(star)} className="p-1.5 rounded-xl cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#5D3E85] dark:has-[:focus-visible]:outline-[#C4A4F0]">
+                          <input
+                            type="radio"
+                            name="review-rating"
+                            value={star}
+                            checked={rating === star}
+                            onChange={() => setRating(star)}
+                            className="sr-only"
+                          />
+                          <span className="sr-only">{star} {star === 1 ? 'star' : 'stars'}</span>
+                          <Star aria-hidden="true" className={`w-8 h-8 transition-colors ${star <= (hoverRating || rating) ? 'fill-[#EC268F] text-[#EC268F]' : 'fill-transparent text-[#CFC4D6] dark:text-white/25'}`} />
+                        </label>
+                      ))}
+                    </div>
+                    <span aria-hidden="true" className="text-sm font-bold text-[#5D3E85] dark:text-[#C4A4F0]">{RATING_WORDS[hoverRating || rating]}</span>
+                  </fieldset>
 
-              {/* Rating */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] text-gray-500 dark:text-[#9B8EA9] font-bold ">Rating *</label>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      onClick={() => setRating(star)}
-                      onMouseEnter={() => setHoverRating(star)}
-                      onMouseLeave={() => setHoverRating(null)}
-                      className="p-1 hover:scale-110 transition-transform cursor-pointer text-[#EC268F]"
-                    >
-                      <Star
-                        className={`w-6 h-6 ${star <= (hoverRating || rating) ? 'fill-[#EC268F] text-[#EC268F]' : 'text-gray-200 dark:text-white/20'}`}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-4">
+                    {/* Name */}
+                    <div className="min-w-0 flex flex-col gap-1.5">
+                      <label htmlFor={v.bind('customerName').id} className={REVIEW_LABEL}>Your name</label>
+                      <input
+                        {...v.bind('customerName')}
+                        type="text"
+                        autoComplete="name"
+                        value={customerName}
+                        onChange={e => setCustomerName(e.target.value)}
+                        placeholder="e.g. Blessing O."
+                        className={`${REVIEW_FIELD} h-12 ${v.stateClass('customerName')}`}
                       />
-                    </button>
-                  ))}
-                </div>
-              </div>
+                      <FieldMessage {...v.message('customerName')} />
+                    </div>
 
-              {/* Headline */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] text-gray-500 dark:text-[#9B8EA9] font-bold ">Review Headline</label>
-                <input
-                  {...v.bind('reviewTitle')}
-                  type="text"
-                  value={reviewTitle}
-                  onChange={e => setReviewTitle(e.target.value)}
-                  placeholder="e.g. Fixed my discoloration in six weeks"
-                  className={`px-3.5 py-2.5 border border-gray-200 dark:border-white/15 rounded-full focus:outline-none focus:border-[#5D3E85] text-xs bg-white dark:bg-white/5 text-[#221B2B] dark:text-[#F3EFF6] transition-colors ${v.stateClass('reviewTitle')}`}
-                />
-                <FieldMessage {...v.message('reviewTitle', 'Optional, e.g. "My skin has never felt softer".')} />
-              </div>
+                    {/* Product */}
+                    <div className="min-w-0 flex flex-col gap-1.5">
+                      <label htmlFor="review-product" className={REVIEW_LABEL}>What are you reviewing?</label>
+                      <div className="relative">
+                        <select
+                          id="review-product"
+                          value={selectedProductId}
+                          onChange={e => setSelectedProductId(e.target.value)}
+                          className={`${REVIEW_FIELD} h-12 pr-10! appearance-none truncate cursor-pointer`}
+                        >
+                          <option value="">My overall experience</option>
+                          {products.map(p => (
+                            <option key={p.id} value={p.id}>{p.name}</option>
+                          ))}
+                        </select>
+                        <ChevronDown aria-hidden="true" className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B6274] dark:text-[#C9BED4] pointer-events-none" />
+                      </div>
+                    </div>
+                  </div>
 
-              {/* Review comment */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] text-gray-500 dark:text-[#9B8EA9] font-bold ">Review Details *</label>
-                <textarea
-                  {...v.bind('comment')}
-                  value={comment}
-                  onChange={e => setComment(e.target.value)}
-                  placeholder="Describe the texture, results, and how it felt on your skin..."
-                  className={`px-4 py-3 border border-gray-200 dark:border-white/15 rounded-2xl focus:outline-none focus:border-[#5D3E85] text-xs bg-white dark:bg-white/5 text-[#221B2B] dark:text-[#F3EFF6] h-24 resize-none leading-relaxed transition-colors ${v.stateClass('comment')}`}
-                />
-                <FieldMessage {...v.message('comment', comment ? `${comment.length}/2000` : 'At least 10 characters.')} />
-              </div>
+                  {/* Headline */}
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor={v.bind('reviewTitle').id} className={REVIEW_LABEL}>
+                      Headline <span className="font-normal text-[#6B6274] dark:text-[#C9BED4]">(optional)</span>
+                    </label>
+                    <input
+                      {...v.bind('reviewTitle')}
+                      type="text"
+                      value={reviewTitle}
+                      onChange={e => setReviewTitle(e.target.value)}
+                      placeholder="e.g. My skin has never felt softer"
+                      className={`${REVIEW_FIELD} h-12 ${v.stateClass('reviewTitle')}`}
+                    />
+                    <FieldMessage {...v.message('reviewTitle')} />
+                  </div>
 
-              {/* Messages */}
-              {errorMsg && (
-                <div className="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-300 rounded-xl p-3 text-xs font-semibold flex items-center gap-1.5">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  {errorMsg}
-                </div>
-              )}
+                  {/* Review */}
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor={v.bind('comment').id} className={REVIEW_LABEL}>Your review</label>
+                    <textarea
+                      {...v.bind('comment')}
+                      value={comment}
+                      onChange={e => setComment(e.target.value)}
+                      placeholder="How did it feel on your skin, and what changed?"
+                      className={`${REVIEW_FIELD} h-32 py-3 leading-relaxed ${v.stateClass('comment')}`}
+                    />
+                    <FieldMessage {...v.message('comment', comment ? `${comment.length}/2000` : 'At least 10 characters.')} />
+                  </div>
 
-              {successMsg && (
-                <div className="bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 rounded-xl p-3 text-xs font-semibold flex items-center gap-1.5">
-                  <CheckCircle className="w-4 h-4 shrink-0" />
-                  {successMsg}
-                </div>
-              )}
-
-              <div className="flex justify-end gap-2 border-t border-gray-100 dark:border-white/10 pt-4 mt-1">
-                <button
-                  type="button"
-                  onClick={() => setShowForm(false)}
-                  className="px-4 py-2 border border-gray-200 dark:border-white/15 text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 text-xs font-bold rounded-full transition-colors cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitMutation.isLoading}
-                  className="px-6 py-2.5 bg-[#5D3E85] hover:bg-[#EC268F] text-white text-xs font-extrabold rounded-full flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer btn-spring"
-                >
-                  {submitMutation.isLoading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Submitting...
-                    </>
-                  ) : (
-                    'Submit Review'
+                  {errorMsg && (
+                    <div role="alert" className="rounded-2xl bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 px-4 py-3 text-sm font-semibold flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      {errorMsg}
+                    </div>
                   )}
-                </button>
-              </div>
+                </div>
 
-            </form>
+                <div className="shrink-0 flex items-center justify-between gap-4 border-t border-[#E8E2E9] dark:border-white/10 px-5 sm:px-8 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                  <p className="hidden sm:block text-xs leading-snug text-[#6B6274] dark:text-[#C9BED4]">We check every review before it appears.</p>
+                  <button
+                    type="submit"
+                    disabled={submitMutation.isPending}
+                    className="w-full sm:w-auto shrink-0 h-12 px-8 rounded-full bg-[#5D3E85] hover:bg-[#4A2B68] text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-70 disabled:cursor-default"
+                  >
+                    {submitMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {submitMutation.isPending ? 'Submitting...' : 'Submit Review'}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>,
         document.body

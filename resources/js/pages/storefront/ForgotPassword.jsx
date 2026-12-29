@@ -1,3 +1,4 @@
+import { titleCase } from '../../utils/titleCase';
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Loader2, Mail, CheckCircle2, ShieldCheck, RefreshCw } from 'lucide-react';
@@ -63,10 +64,10 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="bg-[#FAF7FC] dark:bg-[#17101F] min-h-screen pt-28 sm:pt-36 pb-20 px-4 sm:px-6 md:px-12 font-sans transition-colors duration-300">
+    <div className="bg-[#FAF7FC] dark:bg-[#17101F] min-h-screen pt-28 sm:pt-36 pb-20 font-sans transition-colors duration-300">
       <SEO title="Forgot Password - Dansolam Beauty Home" description="Request a password reset link or verification code for your Dansolam Beauty Home profile." />
       
-      <div className="max-w-5xl mx-auto flex flex-col gap-6">
+      <div className="store-content flex flex-col gap-6">
         <Link
           to="/account"
           className="group inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-[#1E1528] border border-gray-200 dark:border-white/10 text-xs font-bold text-gray-700 dark:text-[#C9BED4] hover:text-white hover:bg-[#5D3E85] hover:border-[#5D3E85] dark:hover:text-white dark:hover:bg-[#5D3E85] shadow-xs transition-all duration-300 self-start btn-spring"
@@ -91,7 +92,7 @@ export default function ForgotPassword() {
                 Secure Account Recovery
               </span>
               <h2 className="font-extrabold text-3xl leading-tight">
-                {settings.auth_title || "Unlock Your Radiant Inner Glow"}
+                {titleCase(settings.auth_title || "Unlock Your Radiant Inner Glow")}
               </h2>
               <p className="text-xs text-white/80 font-medium max-w-xs leading-relaxed">
                 {settings.auth_subtitle || "Join Dansolam Beauty Home for 100% organic skincare and body care."}

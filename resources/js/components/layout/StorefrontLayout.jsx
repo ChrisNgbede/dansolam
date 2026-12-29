@@ -1,10 +1,12 @@
+import StoreSearch from '../storefront/StoreSearch';
+import { titleCase } from '../../utils/titleCase';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { applyBrandColor } from '../../utils/themeColor';
 import { createPortal } from 'react-dom';
 import { toast as systemToast } from '../ui/ToastProvider';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Home, ShoppingBag, Search, ShoppingCart, Heart, User, MessageCircle, Menu, X, Gift, Mail, ArrowRight, ArrowLeft, FileText, BookOpen, LayoutDashboard, Trash2, ArrowUpRight, ShieldCheck, Truck, Megaphone, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Sun, Moon, Phone, Star, Leaf, Layers, Tag, ExternalLink } from 'lucide-react';
+import { Home, ShoppingBag, Search, ShoppingCart, Heart, User, MessageCircle, Menu, X, Gift, Mail, ArrowRight, ArrowLeft, FileText, LayoutDashboard, Trash2, ArrowUpRight, ShieldCheck, Truck, Megaphone, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Sun, Moon, Phone, Star, Leaf, Layers, Tag, ExternalLink } from 'lucide-react';
 import { useCartStore } from '../../store/cartStore';
 import { useWishlistStore } from '../../store/wishlistStore';
 import SocialIcon from '../ui/SocialIcon';
@@ -13,7 +15,7 @@ import BookFittingSessionModal from '../storefront/BookFittingSessionModal';
 import NotFoundCrossSellSection from '../storefront/NotFoundCrossSellSection';
 import { triggerCartAnimation } from '../../utils/cartAnimation';
 import useScrollReveal from '../../hooks/useScrollReveal';
-import CategoryMarquee from '../storefront/CategoryMarquee';
+import CategoryBrowser from '../storefront/CategoryBrowser';
 import { QuickViewProvider } from '../storefront/QuickViewProvider';
 import { PayPalLogo, VisaLogo, MastercardLogo } from '../storefront/PaymentGatewayLogos';
 import { useLiveValidation } from '../../hooks/useLiveValidation';
@@ -323,7 +325,6 @@ export default function StorefrontLayout() {
   const [userThemePref, setUserThemePref] = useState(() => {
     return localStorage.getItem('dansolam_storefront_theme');
   });
-  const [searchQuery, setSearchQuery] = useState('');
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [showPopupModal, setShowPopupModal] = useState(false);
   const [popupEmail, setPopupEmail] = useState('');
@@ -333,8 +334,6 @@ export default function StorefrontLayout() {
   const [popupSubmitting, setPopupSubmitting] = useState(false);
   const [popupSuccess, setPopupSuccess] = useState(false);
   const [showWishlistDrawer, setShowWishlistDrawer] = useState(false);
-  const [searchResults, setSearchResults] = useState({ products: [], pages: [], articles: [] });
-  const [searchLoading, setSearchLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const megaMenuCloseTimer = useRef(null);
@@ -540,7 +539,7 @@ export default function StorefrontLayout() {
   const wishlistItems = useWishlistStore(state => state.items);
   const wishlistCount = wishlistItems.length;
   const toggleWishlist = useWishlistStore(state => state.toggleItem);
-  const [animateCart, setAnimateCart] = useState(false);
+
 
   // Fetch Collections with Category Relations
   const { data: collectionsData } = useQuery({
@@ -611,16 +610,6 @@ export default function StorefrontLayout() {
     ...(whatsappNumber ? [{ label: 'WhatsApp', url: `https://wa.me/${whatsappNumber}?text=Hello%20${encodeURIComponent(ecommerce?.name || 'Dansolam')}`, network: 'whatsapp' }] : [])
   ].filter(link => link.url);
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
-      setSearchQuery('');
-      setShowSearchModal(false);
-      setMobileMenuOpen(false);
-    }
-  };
-
   // Scroll to top on pathname or query search changes, except if hash is specified
   useEffect(() => {
     if (!location.hash) {
@@ -634,15 +623,9 @@ export default function StorefrontLayout() {
     if (settings.theme_primary_color) applyBrandColor(settings.theme_primary_color);
   }, [settings.theme_primary_color]);
 
-  // 1b. Listen for cart add tracing animations with trailing lines & sparks
+  // Shared bag feedback for product cards, detail pages and quick view.
   useEffect(() => {
-    const handleAnimateToCart = (e) => {
-      const { startX, startY, fromElement, imageUrl, type = 'add', count = 1 } = e.detail || {};
-      triggerCartAnimation({ startX, startY, fromElement, imageUrl, type, count });
-      setAnimateCart(true);
-      setTimeout(() => setAnimateCart(false), 700);
-    };
-
+    const handleAnimateToCart = (event) => triggerCartAnimation(event.detail || {});
     window.addEventListener('animate-to-cart', handleAnimateToCart);
     return () => window.removeEventListener('animate-to-cart', handleAnimateToCart);
   }, []);
@@ -661,34 +644,6 @@ export default function StorefrontLayout() {
       }
     }
   }, [settings.promo_popup_show, settings.promo_popup_delay]);
-
-  // 2b. Need Chat Bubble Interval Pop & Expand Animation
-
-
-  // The chat tip used to pop open on a timer and cover the page; the button now
-  // only widens on hover, focus or tap.
-  // Search Debouncer
-  useEffect(() => {
-    if (!searchQuery.trim() || searchQuery.trim().length < 2) {
-      setSearchResults({ products: [], pages: [], articles: [] });
-      return;
-    }
-
-    setSearchLoading(true);
-    const delayDebounce = setTimeout(() => {
-      fetch(`/api/search-all?q=${encodeURIComponent(searchQuery.trim())}`)
-        .then(res => res.json())
-        .then(res => {
-          if (res.success) {
-            setSearchResults(res.data);
-          }
-          setSearchLoading(false);
-        })
-        .catch(() => setSearchLoading(false));
-    }, 300);
-
-    return () => clearTimeout(delayDebounce);
-  }, [searchQuery]);
 
   const handleDismissPopup = () => {
     setShowPopupModal(false);
@@ -746,13 +701,13 @@ export default function StorefrontLayout() {
       )}
 
       {/* 1. Header Navigation (Floating Transparent Layered Header) */}
-      <header className="sticky top-0 z-50 transition-all duration-300 px-6 sm:px-12 h-20 flex items-center justify-between -mb-20 pointer-events-auto bg-transparent border-b border-transparent">
+      <header className="sticky top-0 z-50 transition-all duration-300 h-20 flex items-center justify-between -mb-20 pointer-events-auto bg-transparent border-b border-transparent">
 
         {/* Mobile Menu Hamburger Trigger */}
         <button
           type="button"
           onClick={() => setMobileMenuOpen(true)}
-          className="lg:hidden p-2 text-gray-800 dark:text-white bg-white/90 dark:bg-white/15 hover:bg-white dark:hover:bg-white/25 rounded-full shadow-sm transition-all cursor-pointer mr-2"
+          className="xl:hidden p-2 text-gray-800 dark:text-white bg-white/90 dark:bg-white/15 hover:bg-white dark:hover:bg-white/25 rounded-full shadow-sm transition-all cursor-pointer mr-2"
           aria-label="Open Mobile Menu"
         >
           <Menu className="w-5 h-5" />
@@ -811,7 +766,7 @@ export default function StorefrontLayout() {
         </Link>
 
         {/* Desktop Centered Pronounced Glassmorphism Pill Navigation with Blurry Motion & High-Legibility Typography */}
-        <nav className="hidden lg:flex items-center gap-1.5 p-1.5 rounded-full bg-white/70 dark:bg-[#100A16]/70 backdrop-blur-2xl border border-white/60 dark:border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.12)] text-[13px] xl:text-sm font-bold tracking-[0.005em] transition-all">
+        <nav className="hidden xl:flex items-center gap-1.5 p-1.5 rounded-full bg-white/70 dark:bg-[#100A16]/70 backdrop-blur-2xl border border-white/60 dark:border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.12)] text-[13px] xl:text-sm font-bold tracking-[0.005em] transition-all">
           <Link
             to="/"
             className={`px-4 py-2 rounded-full transition-all ${isActive('/')
@@ -1077,6 +1032,7 @@ export default function StorefrontLayout() {
           <Link
             to="/cart"
             id="cart-btn-desktop"
+            aria-label={`View bag, ${cartItemsCount} items`}
             className="flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2.5 rounded-full bg-[#EC268F] whitespace-nowrap hover:bg-[#C9166F] text-white text-xs font-bold shadow-md hover:scale-105 active:scale-95 transition-all btn-spring"
           >
             <ShoppingBag className="w-4 h-4" />
@@ -1090,7 +1046,7 @@ export default function StorefrontLayout() {
       {/* ========================================================================= */}
       {createPortal(
         <div
-          className={`fixed inset-0 z-[99999] transition-all duration-400 ease-out flex items-center justify-center p-3 sm:p-5 md:p-6 lg:hidden ${
+          className={`fixed inset-0 z-[99999] transition-all duration-400 ease-out flex items-center justify-center p-3 sm:p-5 md:p-6 xl:hidden ${
             mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
           }`}
           aria-modal="true"
@@ -1502,6 +1458,7 @@ export default function StorefrontLayout() {
       )}
 
       {/* 2. Main Page Render Context */}
+      <span className="sr-only" role="status" aria-atomic="true">Shopping bag, {cartItemsCount} {cartItemsCount === 1 ? "item" : "items"}</span>
       <main className={`storefront-main ${location.pathname === '/' ? 'storefront-main--home' : 'storefront-main--inner'} shrink-0 pb-safe-nav md:pb-0 anim-content`}>
         <Outlet />
       </main>
@@ -1512,10 +1469,10 @@ export default function StorefrontLayout() {
       )}
 
       {/* 3. Footer (Desktop & Tablet) */}
-      <CategoryMarquee />
+      <CategoryBrowser />
 
-      <footer className="bg-[#100A16] border-t border-white/5 pt-12 pb-28 md:py-16 px-5 sm:px-6 md:px-12 text-sm text-[#C9BED4] block">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-10">
+      <footer className="bg-[#100A16] border-t border-white/5 pt-12 pb-28 md:py-16 text-sm text-[#C9BED4] block">
+        <div className="store-content grid grid-cols-1 md:grid-cols-4 gap-10">
           
           {/* Column 1: Brand Logo & Copyright starting from same flush left symmetrical line */}
           <div className="flex flex-col gap-4 items-start text-left">
@@ -1527,7 +1484,7 @@ export default function StorefrontLayout() {
               />
             ) : (
               <div className="flex flex-col leading-none text-left">
-                <span className="font-serif italic text-2xl text-[#F3EFF6] font-normal tracking-tight">{ecommerce.name}</span>
+                <span className="font-sans italic text-2xl text-[#F3EFF6] font-normal tracking-tight">{ecommerce.name}</span>
                 <span className="text-[8px] font-extrabold text-[#EC268F] tracking-[0.22em]  mt-0.5">Organic Skincare</span>
               </div>
             )}
@@ -1598,7 +1555,7 @@ export default function StorefrontLayout() {
         </div>
 
         {/* Brand Assurances Bar */}
-        <div className="max-w-7xl mx-auto border-t border-white/10 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-center gap-4 text-xs text-[#9B8EA9]">
+        <div className="store-content border-t border-white/10 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-center gap-4 text-xs text-[#9B8EA9]">
           {/* Payment Trust Assurances Icons */}
           <div className="flex flex-wrap items-center gap-3 select-none">
             <span className="text-[10px] font-bold text-[#F3EFF6] tracking-wider ">WE ACCEPT</span>
@@ -1664,7 +1621,7 @@ export default function StorefrontLayout() {
       {createPortal(
         cartItemsCount > 0 && !['/cart', '/checkout'].includes(location.pathname) ? (
           <aside
-            className={`floating-checkout ${animateCart ? 'floating-checkout--bump' : ''}`}
+            className="floating-checkout"
             aria-label="Shopping bag summary"
           >
             <Link to="/cart" className="floating-checkout__summary" aria-label={`View bag with ${cartItemsCount} items`}>
@@ -1759,7 +1716,7 @@ export default function StorefrontLayout() {
                 <img loading="lazy" decoding="async" width="350" height="450" src={settings.promo_popup_image} className="w-full h-full object-cover" alt="Promotion" />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end p-4 md:hidden">
-                <span className="text-white font-serif text-xs font-bold">{settings.promo_popup_title}</span>
+                <span className="text-white font-sans text-xs font-bold">{settings.promo_popup_title}</span>
               </div>
             </div>
 
@@ -1769,7 +1726,7 @@ export default function StorefrontLayout() {
                 <span className="inline-flex items-center gap-1 text-[9px] font-bold text-[#5D3E85] bg-[#5D3E85]/10 px-2.5 py-0.5 rounded-full mb-2">
                   <Gift className="w-3.5 h-3.5" /> Exclusive Offer
                 </span>
-                <h3 className="font-serif font-bold text-lg text-gray-950 dark:text-white leading-tight">{settings.promo_popup_title}</h3>
+                <h3 className="font-sans font-bold text-lg text-gray-950 dark:text-white leading-tight">{titleCase(settings.promo_popup_title)}</h3>
               </div>
               <p
                 className="text-xs text-gray-500 dark:text-gray-300 leading-relaxed font-sans"
@@ -1810,202 +1767,8 @@ export default function StorefrontLayout() {
         document.body
       )}
 
-      {/* Search Typeahead Popup Modal */}
       {showSearchModal && createPortal(
-        <div
-          className="fixed inset-0 bg-black/75 backdrop-blur-md z-[99999] flex items-start justify-center pt-[10vh] p-4 animate-fade-in"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Store Search"
-        >
-          <div className="fixed inset-0" onClick={() => setShowSearchModal(false)} />
-
-          <div
-            onClick={e => e.stopPropagation()}
-            className="bg-white dark:bg-[#1E1528] text-gray-900 dark:text-[#F3EFF6] rounded-3xl w-full max-w-2xl shadow-[0_25px_70px_rgba(0,0,0,0.5)] border border-gray-200 dark:border-white/10 relative z-10 flex flex-col max-h-[75vh] overflow-hidden animate-scale-up"
-          >
-            {/* Search Input Header */}
-            <div className="p-4 border-b border-gray-100 dark:border-white/10 flex items-center gap-3">
-              <Search className="w-5 h-5 text-gray-400 dark:text-[#9B8EA9] shrink-0" />
-              <input
-                type="text"
-                autoFocus
-                placeholder="Search products, routines, articles..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full py-2 text-sm text-gray-800 dark:text-[#F3EFF6] focus:outline-none placeholder-gray-400 dark:placeholder-[#9B8EA9] bg-transparent font-medium"
-              />
-              {searchLoading && (
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-[#5D3E85] dark:border-[#EC268F] shrink-0" />
-              )}
-              <button
-                onClick={() => {
-                  setSearchQuery('');
-                  setShowSearchModal(false);
-                }}
-                className="p-1.5 hover:bg-gray-100 dark:hover:bg-white/10 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-white transition-all shrink-0 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Results Area */}
-            <div className="flex-1 overflow-y-auto p-5">
-              {!searchQuery.trim() || searchQuery.trim().length < 2 ? (
-                <div className="flex flex-col gap-6">
-                  <div>
-                    <span className="text-[10px] text-gray-400 dark:text-[#9B8EA9] font-bold  tracking-wider block mb-2.5">Quick Links</span>
-                    <div className="flex flex-wrap gap-2">
-                      <Link
-                        to="/shop"
-                        onClick={() => setShowSearchModal(false)}
-                        className="px-4 py-2 bg-gray-50 dark:bg-white/5 hover:bg-[#5D3E85]/10 dark:hover:bg-[#EC268F]/10 hover:text-[#5D3E85] dark:hover:text-[#EC268F] border border-gray-100 dark:border-white/10 rounded-full text-xs text-gray-600 dark:text-[#C9BED4] transition-all font-semibold"
-                      >
-                        🛍️ Shop Catalogue
-                      </Link>
-                      <Link
-                        to="/pages/about-us"
-                        onClick={() => setShowSearchModal(false)}
-                        className="px-4 py-2 bg-gray-50 dark:bg-white/5 hover:bg-[#5D3E85]/10 dark:hover:bg-[#EC268F]/10 hover:text-[#5D3E85] dark:hover:text-[#EC268F] border border-gray-100 dark:border-white/10 rounded-full text-xs text-gray-600 dark:text-[#C9BED4] transition-all font-semibold"
-                      >
-                        About Dansolam
-                      </Link>
-                      <Link
-                        to="/pages/faq"
-                        onClick={() => setShowSearchModal(false)}
-                        className="px-4 py-2 bg-gray-50 dark:bg-white/5 hover:bg-[#5D3E85]/10 dark:hover:bg-[#EC268F]/10 hover:text-[#5D3E85] dark:hover:text-[#EC268F] border border-gray-100 dark:border-white/10 rounded-full text-xs text-gray-600 dark:text-[#C9BED4] transition-all font-semibold"
-                      >
-                        💡 FAQ & Shipping
-                      </Link>
-                      <Link
-                        to="/reviews"
-                        onClick={() => setShowSearchModal(false)}
-                        className="px-4 py-2 bg-gray-50 dark:bg-white/5 hover:bg-[#5D3E85]/10 dark:hover:bg-[#EC268F]/10 hover:text-[#5D3E85] dark:hover:text-[#EC268F] border border-gray-100 dark:border-white/10 rounded-full text-xs text-gray-600 dark:text-[#C9BED4] transition-all font-semibold"
-                      >
-                        ⭐ Customer Reviews
-                      </Link>
-                      <Link
-                        to="/contact"
-                        onClick={() => setShowSearchModal(false)}
-                        className="px-4 py-2 bg-gray-50 dark:bg-white/5 hover:bg-[#5D3E85]/10 dark:hover:bg-[#EC268F]/10 hover:text-[#5D3E85] dark:hover:text-[#EC268F] border border-gray-100 dark:border-white/10 rounded-full text-xs text-gray-600 dark:text-[#C9BED4] transition-all font-semibold"
-                      >
-                        📞 Contact Us
-                      </Link>
-                    </div>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-gray-400 dark:text-[#9B8EA9] font-bold  tracking-wider block mb-1">Instant discovery</span>
-                    <p className="text-xs text-gray-500 dark:text-[#9B8EA9] leading-relaxed">Search organic formulas, nourishing creams, body polishes, and skincare articles.</p>
-                  </div>
-                </div>
-              ) : (searchResults.products.length === 0 && searchResults.pages.length === 0 && searchResults.articles.length === 0) ? (
-                <div className="text-center py-10">
-                  <span className="text-3xl">🔍</span>
-                  <p className="text-xs font-semibold text-gray-700 dark:text-[#F3EFF6] mt-2">No matching results found</p>
-                  <p className="text-[11px] text-gray-400 dark:text-[#9B8EA9] mt-0.5">Check spelling or try a different keyword.</p>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-6">
-                  {/* Products */}
-                  {searchResults.products.length > 0 && (
-                    <div className="flex flex-col gap-2">
-                      <span className="text-[10px] text-gray-400 dark:text-[#9B8EA9] font-bold  tracking-wider block border-b border-gray-100 dark:border-white/10 pb-2">Products</span>
-                      <div className="flex flex-col gap-2">
-                        {searchResults.products.map(prod => {
-                          const price = prod.sale_price || prod.price;
-                          return (
-                            <Link
-                              key={prod.id}
-                              to={`/product/${prod.slug}`}
-                              onClick={() => {
-                                setShowSearchModal(false);
-                                setSearchQuery('');
-                              }}
-                              className="flex items-center gap-4 p-2 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/5 transition-all group"
-                            >
-                              <div className="w-12 h-12 rounded-xl bg-gray-50 dark:bg-white/5 overflow-hidden shrink-0 border border-gray-100 dark:border-white/10">
-                                <img loading="lazy" decoding="async"
-                                  src={prod.images?.[0]?.image_url || '/images/placeholder-product.svg'}
-                                  alt={prod.name}
-                                  className="w-full h-full object-cover"
-                                />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <h5 className="text-xs font-bold text-gray-800 dark:text-[#F3EFF6] truncate group-hover:text-[#5D3E85] dark:group-hover:text-[#EC268F] transition-colors">{prod.name}</h5>
-                                <span className="text-[10px] text-gray-400 dark:text-[#9B8EA9] block truncate">{prod.short_description || 'View product details'}</span>
-                              </div>
-                              <span className="text-xs font-bold text-gray-900 dark:text-[#F3EFF6] shrink-0">
-                                {window.localStorage.getItem('dansolam_currency_symbol') || '£'}{parseFloat(price).toLocaleString()}
-                              </span>
-                            </Link>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Pages */}
-                  {searchResults.pages.length > 0 && (
-                    <div className="flex flex-col gap-2">
-                      <span className="text-[10px] text-gray-400 font-bold  tracking-wider block border-b border-gray-50 pb-2">Pages</span>
-                      <div className="flex flex-col gap-2">
-                        {searchResults.pages.map(page => (
-                          <Link
-                            key={page.id}
-                            to={`/pages/${page.slug}`}
-                            onClick={() => {
-                              setShowSearchModal(false);
-                              setSearchQuery('');
-                            }}
-                            className="flex items-center gap-4 p-2.5 rounded-2xl hover:bg-gray-55/50 transition-all group"
-                          >
-                            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100/50">
-                              <FileText className="w-4 h-4" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <h5 className="text-xs font-bold text-gray-800 truncate group-hover:text-primary transition-colors">{page.title}</h5>
-                              <span className="text-[10px] text-gray-400 block truncate">pages/{page.slug}</span>
-                            </div>
-                            <ArrowRight className="w-3.5 h-3.5 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity animate-fade-in" />
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Articles */}
-                  {searchResults.articles.length > 0 && (
-                    <div className="flex flex-col gap-2">
-                      <span className="text-[10px] text-gray-400 font-bold  tracking-wider block border-b border-gray-50 pb-2">Blog Articles</span>
-                      <div className="flex flex-col gap-2">
-                        {searchResults.articles.map(art => (
-                          <Link
-                            key={art.id}
-                            to={`/blog/${art.slug}`}
-                            onClick={() => {
-                              setShowSearchModal(false);
-                              setSearchQuery('');
-                            }}
-                            className="flex items-center gap-4 p-2.5 rounded-2xl hover:bg-gray-55/50 transition-all group"
-                          >
-                            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100/50">
-                              <BookOpen className="w-4 h-4" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <h5 className="text-xs font-bold text-gray-800 truncate group-hover:text-primary transition-colors">{art.title}</h5>
-                              <span className="text-[10px] text-gray-400 block truncate">{art.excerpt || 'Read blog post'}</span>
-                            </div>
-                            <ArrowRight className="w-3.5 h-3.5 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity animate-fade-in" />
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>,
+        <StoreSearch onClose={() => setShowSearchModal(false)} />,
         document.body
       )}
 
@@ -2037,10 +1800,10 @@ export default function StorefrontLayout() {
 
             {/* Header */}
             <div className="border-b border-gray-100 dark:border-white/10 pb-4">
-              <h3 className="font-serif font-bold text-gray-900 dark:text-[#F3EFF6] text-lg flex items-center gap-2">
+              <h3 className="font-sans font-bold text-gray-900 dark:text-[#F3EFF6] text-lg flex items-center gap-2">
                 <Heart className="w-5 h-5 fill-red-500 text-red-500" />
                 My Wishlist
-                <span className="text-xs text-gray-400 font-sans font-medium">({wishlistCount} items)</span>
+                <span className="text-xs text-gray-400 font-sans font-medium">({wishlistCount} Items)</span>
               </h3>
             </div>
 
@@ -2060,7 +1823,7 @@ export default function StorefrontLayout() {
                       <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
                         <div>
                           <h4 onClick={() => { setShowWishlistDrawer(false); navigate(`/product/${prod.slug}`); }} className="font-bold text-xs md:text-sm text-gray-800 dark:text-[#F3EFF6] leading-snug hover:text-[#5D3E85] dark:hover:text-[#EC268F] transition-colors truncate cursor-pointer">
-                            {prod.name}
+                            {titleCase(prod.name)}
                           </h4>
                           <span className="text-[10px] text-gray-400 font-medium block mt-0.5">{prod.category?.name || 'Skincare'}</span>
                         </div>
@@ -2114,7 +1877,7 @@ export default function StorefrontLayout() {
               ) : (
                 <div className="flex-1 flex flex-col items-center justify-center text-center gap-3 py-16">
                   <span className="text-4xl text-gray-300">🖤</span>
-                  <h4 className="font-bold text-gray-700 dark:text-gray-300 text-sm">Your Wishlist is Empty</h4>
+                  <h4 className="font-bold text-gray-700 dark:text-gray-300 text-sm">Your Wishlist Is Empty</h4>
                   <p className="text-xs text-gray-400 max-w-[220px] leading-relaxed">
                     Save items you love here to check them out later.
                   </p>

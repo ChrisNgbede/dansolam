@@ -1,3 +1,4 @@
+import { titleCase } from '../../utils/titleCase';
 import { getCurrencySymbol } from '../../utils/currency';
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -227,6 +228,7 @@ export default function ProductDetails() {
         detail: {
           startX: rect.left + rect.width / 2,
           startY: rect.top + rect.height / 2,
+          count: quantity,
           imageUrl: selectedVariant?.image_url || product.images?.[0]?.image_url
         }
       }));
@@ -282,7 +284,7 @@ export default function ProductDetails() {
 
   if (isLoading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 md:px-8 py-12 flex flex-col md:flex-row gap-8 animate-pulse">
+      <div className="store-content py-12 flex flex-col md:flex-row gap-8 animate-pulse">
         <div className="flex-1 bg-gray-100 h-96 rounded-2xl" />
         <div className="flex-1 flex flex-col gap-6">
           <div className="bg-gray-100 h-4 rounded w-1/4" />
@@ -328,7 +330,7 @@ export default function ProductDetails() {
   };
 
   return (
-    <div className="bg-white dark:bg-[#17101F] min-h-screen pt-28 sm:pt-36 pb-20 px-4 sm:px-6 md:px-12 font-sans transition-colors duration-300 relative overflow-hidden w-full">
+    <div className="bg-white dark:bg-[#17101F] min-h-screen pt-28 sm:pt-36 pb-20 font-sans transition-colors duration-300 relative overflow-hidden w-full">
       {/* Full-bleed subtle top-right ambient glow */}
       <div
         className="fixed top-0 right-0 w-[950px] h-[950px] rounded-full pointer-events-none z-0 blur-3xl opacity-75 -translate-y-1/3 translate-x-1/4"
@@ -337,7 +339,7 @@ export default function ProductDetails() {
 
       <SEO title={product.name} description={product.short_description || product.seo_description || `Purchase ${product.name} at Dansolam Beauty Home. High quality beauty products.`} />
 
-      <div className="max-w-7xl mx-auto flex flex-col gap-12 text-left relative z-10">
+      <div className="store-content flex flex-col gap-12 text-left relative z-10">
         {/* Product Details Section */}
         <div className="flex flex-col md:flex-row gap-8 md:gap-12 items-start">
 
@@ -389,7 +391,7 @@ export default function ProductDetails() {
                   : (product.category?.name || 'Skincare')}
               </span>SHOP
               <h1 className="font-extrabold text-2xl md:text-4xl text-[#221B2B] dark:text-[#F3EFF6] leading-tight">
-                {product.name}
+                {titleCase(product.name)}
               </h1>
               <p className="text-xs text-gray-400 dark:text-[#9B8EA9] mt-1">SKU: {selectedVariant?.sku || product.sku}</p>
             </div>
@@ -451,22 +453,10 @@ export default function ProductDetails() {
                   <span className="text-xs font-extrabold text-[#221B2B] dark:text-[#F3EFF6]  tracking-wider">Quantity</span>
                   <div className="flex items-center border border-gray-200 dark:border-white/15 rounded-full bg-white dark:bg-[#1E1528] px-1">
                     <button
-                      onClick={(e) => {
+                      onClick={() => {
                         const nextQty = Math.max(1, quantity - 1);
                         if (nextQty !== quantity) {
                           setQuantity(nextQty);
-                          if (e.currentTarget) {
-                            const rect = e.currentTarget.getBoundingClientRect();
-                            window.dispatchEvent(new CustomEvent('animate-to-cart', {
-                              detail: {
-                                startX: rect.left + rect.width / 2,
-                                startY: rect.top + rect.height / 2,
-                                imageUrl: selectedVariant?.image_url || product.images?.[0]?.image_url,
-                                type: 'subtract',
-                                count: 1
-                              }
-                            }));
-                          }
                         }
                       }}
                       className="p-2 hover:bg-gray-100 dark:hover:bg-white/10 text-gray-600 dark:text-[#C9BED4] transition-colors rounded-full cursor-pointer"
@@ -478,22 +468,10 @@ export default function ProductDetails() {
                       {quantity}
                     </span>
                     <button
-                      onClick={(e) => {
+                      onClick={() => {
                         const nextQty = allowOverselling ? quantity + 1 : Math.min(activeStock, quantity + 1);
                         if (nextQty !== quantity) {
                           setQuantity(nextQty);
-                          if (e.currentTarget) {
-                            const rect = e.currentTarget.getBoundingClientRect();
-                            window.dispatchEvent(new CustomEvent('animate-to-cart', {
-                              detail: {
-                                startX: rect.left + rect.width / 2,
-                                startY: rect.top + rect.height / 2,
-                                imageUrl: selectedVariant?.image_url || product.images?.[0]?.image_url,
-                                type: 'add',
-                                count: 1
-                              }
-                            }));
-                          }
                         }
                       }}
                       className="p-2 hover:bg-gray-100 dark:hover:bg-white/10 text-gray-600 dark:text-[#C9BED4] transition-colors rounded-full cursor-pointer"
@@ -628,7 +606,7 @@ export default function ProductDetails() {
 
             {/* Add review form */}
             <div className="bg-[#FAF7FC] dark:bg-[#1E1528] p-6 rounded-2xl border border-[#EADBEE] dark:border-white/10 text-left">
-              <h4 className="font-extrabold text-xs text-[#221B2B] dark:text-[#F3EFF6]  mb-4">Write a Review</h4>
+              <h4 className="font-extrabold text-xs text-[#221B2B] dark:text-[#F3EFF6]  mb-4">Write A Review</h4>
               {reviewSuccess ? (
                 <div className="bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 rounded-xl p-4 text-xs font-semibold mb-4">
                   Thank you! Your review has been submitted successfully and is under moderation.
@@ -908,7 +886,7 @@ export default function ProductDetails() {
             </div>
             <div className="flex-1 min-w-0">
               <span className="text-[9px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full  tracking-wider">Added to Bag</span>
-              <h4 className="text-xs font-bold text-gray-805 truncate mt-1">{product.name}</h4>
+              <h4 className="text-xs font-bold text-gray-805 truncate mt-1">{titleCase(product.name)}</h4>
               <p className="text-[10px] text-gray-400 mt-0.5">
                 {variantLabel(selectedVariant, ' · ') || 'Standard'}
               </p>

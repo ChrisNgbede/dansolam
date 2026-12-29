@@ -10,3 +10,8 @@ export const formatPrice = (amount) => {
     maximumFractionDigits: 2
   });
 };
+
+export const checkoutAmount = new Intl.NumberFormat(undefined, {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+}).format;

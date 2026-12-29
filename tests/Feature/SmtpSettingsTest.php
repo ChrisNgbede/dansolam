@@ -59,6 +59,17 @@ class SmtpSettingsTest extends TestCase
         $this->assertSame('ssl', $this->setting('smtp_encryption'));
     }
 
+    public function test_mail_server_details_are_never_public(): void
+    {
+        $this->putJson('/api/admin/settings', $this->smtp() + ['sku_prefix' => 'DAN-'])->assertOk();
+
+        $response = $this->getJson('/api/settings')->assertOk()->assertJsonPath('data.settings.sku_prefix', 'DAN-');
+        $this->assertSame([], preg_grep('/smtp|password/i', array_keys($response->json('data.settings'))));
+
+        // The admin settings page still gets them.
+        $this->getJson('/api/admin/settings')->assertJsonPath('data.settings.smtp_host', 'mail.dansolam.com');
+    }
+
     public function test_saving_unchanged_settings_writes_nothing(): void
     {
         $this->putJson('/api/admin/settings', $this->smtp())->assertOk();

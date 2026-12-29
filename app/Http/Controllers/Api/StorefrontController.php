@@ -63,9 +63,9 @@ class StorefrontController extends Controller
         }
 
         // This endpoint is public. Never expose server-side credentials: gateway
-        // secrets, API tokens or the maintenance bypass key.
+        // secrets, API tokens, mail server details or the maintenance bypass key.
         foreach (array_keys($settings) as $key) {
-            if (preg_match('/(secret|access_token|private_key|bypass_key)/i', $key)) {
+            if (preg_match('/(^smtp_|password|secret|access_token|private_key|bypass_key)/i', $key)) {
                 unset($settings[$key]);
             }
         }
@@ -187,7 +187,22 @@ class StorefrontController extends Controller
             ->with(['children' => function($q) {
                 $q->where('is_visible', true)->withCount('products');
             }])
+            ->with(['products' => fn ($q) => $q->select('products.id')
+                ->where('status', 'published')
+                ->whereHas('images')
+                ->with(['images' => fn ($images) => $images->orderBy('id')->limit(1)])
+                ->orderByDesc('products.id')
+                ->limit(4)])
             ->get();
+
+        // Prefer distinct thumbnails when products belong to several categories.
+        $used = [];
+        foreach ($categories as $category) {
+            $images = $category->products->map(fn ($product) => $product->images->first()?->image_url)->filter();
+            $category->product_image = $images->diff($used)->first() ?? $images->first();
+            $used[] = $category->product_image;
+            $category->unsetRelation('products');
+        }
 
         return response()->json([
             'success' => true,
