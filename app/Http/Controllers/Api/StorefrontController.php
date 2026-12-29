@@ -198,7 +198,7 @@ class StorefrontController extends Controller
         // Prefer distinct thumbnails when products belong to several categories.
         $used = [];
         foreach ($categories as $category) {
-            $images = $category->products->map(fn ($product) => $product->images->first()?->image_url)->filter();
+            $images = $category->products->toBase()->map(fn ($product) => $product->images->first()?->image_url)->filter();
             $category->product_image = $images->diff($used)->first() ?? $images->first();
             $used[] = $category->product_image;
             $category->unsetRelation('products');
